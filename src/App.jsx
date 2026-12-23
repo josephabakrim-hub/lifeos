@@ -18,6 +18,7 @@ import SocialView             from './views/SocialView'
 import LearnView              from './views/LearnView'
 import GoalsView              from './views/GoalsView'
 import IdealJosephView        from './views/IdealJosephView'
+import FocusView              from './views/FocusView'
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard',   icon: '⚡' },
@@ -141,6 +142,12 @@ function JourneyBanner({ onBegin }) {
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
   const [exploring, setExploring] = useState(false)
+  // Full app is the default; Focus mode opens from the header or a #focus bookmark
+  const [focus, setFocus] = useState(() => window.location.hash === '#focus')
+  const toggleFocus = on => {
+    setFocus(on)
+    window.history.replaceState(null, '', on ? '#focus' : window.location.pathname)
+  }
 
   const journey     = useJourney()
   const habitsData  = useHabits()
@@ -188,6 +195,22 @@ export default function App() {
 
   const dayNum = journey.journeyStarted ? journey.dayNumber() : null
 
+  if (focus) {
+    return (
+      <FocusView
+        lifeScore={lifeScore}
+        habitsData={habitsData}
+        weeklyData={weeklyData}
+        fitnessData={fitnessData}
+        mentalData={mentalData}
+        socialData={socialData}
+        goalsData={goalsData}
+        onExit={() => toggleFocus(false)}
+        onOpen={tab => { setActiveTab(tab); toggleFocus(false) }}
+      />
+    )
+  }
+
   return (
     <div className="app">
       {/* Header */}
@@ -212,6 +235,7 @@ export default function App() {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <button className="btn btn-sm" onClick={() => toggleFocus(true)}>Focus mode</button>
           <span style={{ fontSize: 12, color: 'var(--text3)' }}>Life Score</span>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, background: 'linear-gradient(135deg, #9f91ff, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
             {lifeScore}
