@@ -1,3 +1,4 @@
+import { Hideable } from '../lib/visibility'
 import { useState, useMemo } from 'react'
 import { formatDate } from '../lib/utils'
 
@@ -938,7 +939,7 @@ export default function SocialView({ people, logs, loading, addPerson, updatePer
             >
               {showHistory ? '▲ Hide history' : '▼ Show history (calendar)'}
             </button>
-            {showHistory && <SocialCalendar logs={logs} people={people} saveLog={saveLog} deleteLog={deleteLog} />}
+            {showHistory && <Hideable id="calendars"><SocialCalendar logs={logs} people={people} saveLog={saveLog} deleteLog={deleteLog} /></Hideable>}
           </div>
         </>
       )}

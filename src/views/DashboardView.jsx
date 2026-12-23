@@ -1,3 +1,5 @@
+import { Hideable } from '../lib/visibility'
+import { useVisibility } from '../lib/visibility'
 import { useState } from 'react'
 import { calcIdealLifeScore, calcLifeScore, IDEAL_WEEKLY_BENCHMARKS, PILLAR_WEIGHTS, getGapStatus, getCatchUpPlan } from '../lib/idealJoseph'
 import { scoreColor, formatDate } from '../lib/utils'
@@ -116,6 +118,8 @@ function DailyChecklistCard({ checks, dailyScore, onTabChange }) {
 export default function DashboardView({ pillarScores, lifeScore, habitsData, weeklyData, fitnessData, mentalData, socialData, learnData, goalsData, onTabChange, journeyStartDate, dayNumber }) {
   const [viewMode, setViewMode] = useState('daily') // 'daily' | 'weekly'
 
+  const { show } = useVisibility()
+  const pillars = PILLAR_META.filter(p => show(p.key))
   const idealScore  = calcIdealLifeScore()
   const today       = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
   const todayStr    = formatDate()
@@ -142,9 +146,9 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
     { key: 'social',   icon: '❤️', tab: 'social',  done: todaySocial },
     { key: 'learning', icon: '📚', tab: 'learn',   done: todayLearning },
     { key: 'goals',    icon: '🎯', tab: 'goals',   done: todayGoalDone },
-  ]
+  ].filter(c => show(c.key))
 
-  const dailyScore = Math.round((dailyChecks.filter(c => c.done).length / dailyChecks.length) * 100)
+  const dailyScore = Math.round((dailyChecks.filter(c => c.done).length / (dailyChecks.length || 1)) * 100)
 
   // ── Catch-up banners — smarter rules ────────────────────────────────────────
   // Mon–Wed: only show if gap > 40 (truly catastrophic)
@@ -152,7 +156,7 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
   const suppressComparisons = dayNumber != null && dayNumber <= 7
   const catchupPillars = suppressComparisons
     ? []
-    : PILLAR_META.filter(p => {
+    : pillars.filter(p => {
         const score = pillarScores[p.key] || 0
         const ideal = IDEAL_WEEKLY_BENCHMARKS[p.pillar]?.score || 100
         const gap   = ideal - score
@@ -173,7 +177,7 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
   return (
     <div className="fade-in">
       {/* Catch-up banners — daily or weekly depending on mode */}
-      {viewMode === 'daily'
+      {show('banners') && (viewMode === 'daily'
         ? dailyChecks
             .filter(c => !c.done)
             .map(c => {
@@ -196,10 +200,10 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
               </div>
             )
           })
-      }
+      )}
 
       {/* Top row: Life Score + today snapshot */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 16, marginBottom: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: show('snapshot') ? '1fr 2fr' : '1fr', gap: 16, marginBottom: 16 }}>
 
         {/* Score card */}
         <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 28 }}>
@@ -209,7 +213,7 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
           <div className="life-score-big" style={{ fontSize: viewMode === 'daily' ? 64 : 72 }}>{displayScore}</div>
           <div style={{ fontSize: 12, color: 'var(--text3)' }}>
             {viewMode === 'daily'
-              ? `${dailyChecks.filter(c => c.done).length} of 7 pillars done today`
+              ? `${dailyChecks.filter(c => c.done).length} of ${dailyChecks.length} pillars done today`
               : `Ideal Joseph: ${idealScore}`}
           </div>
           <div style={{ fontSize: 11, fontWeight: 600, color: displayScore >= (viewMode === 'daily' ? 85 : idealScore * 0.85) ? 'var(--green)' : displayScore >= 50 ? 'var(--amber)' : 'var(--red)' }}>
@@ -224,7 +228,7 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
           </div>
         </div>
 
-        {/* Today snapshot */}
+        {show('snapshot') && (
         <div className="card">
           <div className="card-title">Today — {today}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
@@ -281,6 +285,7 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
             </>
           )}
         </div>
+        )}
       </div>
 
       {/* Pillar section header with Daily / Weekly toggle */}
@@ -359,12 +364,12 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
             })}
 
             {/* Daily checklist summary card */}
-            <DailyChecklistCard checks={dailyChecks} dailyScore={dailyScore} onTabChange={onTabChange} />
+            <Hideable id="checklist"><DailyChecklistCard checks={dailyChecks} dailyScore={dailyScore} onTabChange={onTabChange} /></Hideable>
           </>
         ) : (
           <>
             {/* Weekly pillar cards — existing gap view */}
-            {PILLAR_META.map(p => {
+            {pillars.map(p => {
               const score  = pillarScores[p.key] || 0
               const ideal  = IDEAL_WEEKLY_BENCHMARKS[p.pillar]?.score || 100
               const gap    = ideal - score
@@ -409,7 +414,7 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
             {/* Gap overview card */}
             <div className="card" style={{ gridColumn: 'span 2' }}>
               <div className="card-title">You vs Ideal Joseph — this week</div>
-              {PILLAR_META.map(p => (
+              {pillars.map(p => (
                 <GapBar
                   key={p.key}
                   label={p.label}
@@ -432,7 +437,7 @@ export default function DashboardView({ pillarScores, lifeScore, habitsData, wee
       </div>
 
       {/* Active goals quick view */}
-      {goalsData.goals.filter(g => g.status === 'active').length > 0 && (
+      {show('goals') && show('activeGoals') && goalsData.goals.filter(g => g.status === 'active').length > 0 && (
         <div className="card">
           <div className="card-title">Active goals</div>
           <div className="grid-3">

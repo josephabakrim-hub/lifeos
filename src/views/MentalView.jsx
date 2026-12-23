@@ -1,3 +1,4 @@
+import { Hideable } from '../lib/visibility'
 import { useState, useMemo } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import { formatDate } from '../lib/utils'
@@ -801,7 +802,7 @@ export default function MentalView({ logs, loading, saveMorning, saveEvening, de
             >
               {showHistory ? '▲ Hide history' : '▼ Show history (calendar)'}
             </button>
-            {showHistory && <MentalCalendar logs={logs} saveMorning={saveMorning} saveEvening={saveEvening} deleteLog={handleDeleteLog} />}
+            {showHistory && <Hideable id="calendars"><MentalCalendar logs={logs} saveMorning={saveMorning} saveEvening={saveEvening} deleteLog={handleDeleteLog} /></Hideable>}
           </div>
         </>
       )}

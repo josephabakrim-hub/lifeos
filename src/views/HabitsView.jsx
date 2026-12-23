@@ -1,3 +1,4 @@
+import { Hideable } from '../lib/visibility'
 import { useState, useMemo, useEffect } from 'react'
 import { formatDate, getLast30Days, getLast90Days } from '../lib/utils'
 import { isHabitScheduledOn } from '../hooks/useHabits'
@@ -837,7 +838,7 @@ function HistoryTab({ habits, logs, updateHabit, deleteHabit, onEditHabit, toggl
 
   return (
     <div className="fade-in">
-      <HabitsCalendar logs={logs} habits={habits} toggleHabitLog={toggleHabitLog} />
+      <Hideable id="calendars"><HabitsCalendar logs={logs} habits={habits} toggleHabitLog={toggleHabitLog} /></Hideable>
 
       {[['Active habits — all-time stats', activeStats, false],
         ['✦ Mastered Hall of Fame', masteredStats, true],

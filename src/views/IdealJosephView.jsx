@@ -1,3 +1,4 @@
+import { useVisibility } from '../lib/visibility'
 import { useState, useMemo } from 'react'
 import { IDEAL_WEEKLY_BENCHMARKS, IDEAL_NAME, calcIdealLifeScore, PILLAR_WEIGHTS, getCatchUpPlan, getGapStatus } from '../lib/idealJoseph'
 import { scoreColor } from '../lib/utils'
@@ -524,6 +525,7 @@ function ProgressCurveChart({ weeklyHistory = [], pillarScores, idealScore }) {
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 export default function IdealJosephView({ pillarScores, lifeScore, weeklyHistory = [] }) {
+  const { show } = useVisibility()
   const idealScore = calcIdealLifeScore()
   const gap = idealScore - lifeScore
   const [frameworksOpen, setFrameworksOpen] = useState(false)
@@ -589,7 +591,7 @@ export default function IdealJosephView({ pillarScores, lifeScore, weeklyHistory
 
       {/* Pillar-by-pillar comparison */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {PILLARS.map(p => {
+        {PILLARS.filter(p => show(p.key)).map(p => {
           const actual    = pillarScores[p.key] || 0
           const benchmark = IDEAL_WEEKLY_BENCHMARKS[p.key]
           const ideal     = benchmark?.score || 100
@@ -642,7 +644,7 @@ export default function IdealJosephView({ pillarScores, lifeScore, weeklyHistory
       <div className="card" style={{ marginTop: 20, border: '1px solid rgba(251,191,36,0.2)' }}>
         <div className="card-title" style={{ color: '#fbbf24' }}>📊 Weekly gap report</div>
         <div style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.9 }}>
-          {PILLARS.map(p => {
+          {PILLARS.filter(p => show(p.key)).map(p => {
             const actual = pillarScores[p.key] || 0
             const ideal  = IDEAL_WEEKLY_BENCHMARKS[p.key]?.score || 100
             const gap    = ideal - actual

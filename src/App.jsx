@@ -1,3 +1,5 @@
+import SettingsGear from './components/SettingsGear'
+import { useVisibility } from './lib/visibility'
 import { useState } from 'react'
 import { useHabits }          from './hooks/useHabits'
 import { useWeekly }          from './hooks/useWeekly'
@@ -149,6 +151,10 @@ export default function App() {
     window.history.replaceState(null, '', on ? '#focus' : window.location.pathname)
   }
 
+  const { show } = useVisibility()
+  const tabs = TABS.filter(t => t.id === 'dashboard' || show(t.id === 'learn' ? 'learning' : t.id))
+  const current = tabs.some(t => t.id === activeTab) ? activeTab : 'dashboard'
+
   const journey     = useJourney()
   const habitsData  = useHabits()
   const weeklyData  = useWeekly()
@@ -236,6 +242,7 @@ export default function App() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <button className="btn btn-sm" onClick={() => toggleFocus(true)}>Focus mode</button>
+          <SettingsGear />
           <span style={{ fontSize: 12, color: 'var(--text3)' }}>Life Score</span>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, background: 'linear-gradient(135deg, #9f91ff, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
             {lifeScore}
@@ -245,10 +252,10 @@ export default function App() {
 
       {/* Tabs */}
       <nav className="tabs-bar">
-        {TABS.map(tab => (
+        {tabs.map(tab => (
           <button
             key={tab.id}
-            className={`tab-btn ${activeTab === tab.id ? 'active' : ''} ${tab.special ? 'ideal-tab' : ''}`}
+            className={`tab-btn ${current === tab.id ? 'active' : ''} ${tab.special ? 'ideal-tab' : ''}`}
             onClick={() => setActiveTab(tab.id)}
           >
             <span className="tab-icon">{tab.icon}</span>
@@ -259,7 +266,7 @@ export default function App() {
 
       {/* Content */}
       <main className="content">
-        {activeTab === 'dashboard' && (
+        {current === 'dashboard' && (
           <>
             {!journey.journeyStarted && (
               <JourneyBanner onBegin={journey.beginJourney} />
@@ -280,14 +287,14 @@ export default function App() {
             />
           </>
         )}
-        {activeTab === 'habits'  && <HabitsView  {...habitsData} />}
-        {activeTab === 'weekly'  && <WeeklyView  {...weeklyData} goalsData={goalsData} />}
-        {activeTab === 'fitness' && <FitnessView {...fitnessData} />}
-        {activeTab === 'mental'  && <MentalView  {...mentalData} />}
-        {activeTab === 'social'  && <SocialView  {...socialData} />}
-        {activeTab === 'learn'   && <LearnView   {...learnData} />}
-        {activeTab === 'goals'   && <GoalsView   {...goalsData} />}
-        {activeTab === 'ideal'   && (
+        {current === 'habits'  && <HabitsView  {...habitsData} />}
+        {current === 'weekly'  && <WeeklyView  {...weeklyData} goalsData={goalsData} />}
+        {current === 'fitness' && <FitnessView {...fitnessData} />}
+        {current === 'mental'  && <MentalView  {...mentalData} />}
+        {current === 'social'  && <SocialView  {...socialData} />}
+        {current === 'learn'   && <LearnView   {...learnData} />}
+        {current === 'goals'   && <GoalsView   {...goalsData} />}
+        {current === 'ideal'   && (
           <IdealJosephView
             pillarScores={pillarScores}
             lifeScore={lifeScore}

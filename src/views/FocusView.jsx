@@ -1,3 +1,5 @@
+import SettingsGear from '../components/SettingsGear'
+import { useVisibility } from '../lib/visibility'
 import { useState } from 'react'
 import { formatDate, getWeekStart } from '../lib/utils'
 import { isHabitScheduledOn } from '../hooks/useHabits'
@@ -29,6 +31,7 @@ function Scale({ label, value, onPick }) {
 }
 
 function Today({ habitsData, fitnessData, mentalData, socialData, goalsData, onOpen }) {
+  const { show } = useVisibility()
   const today = formatDate()
   const [minutes, setMinutes] = useState(45)
   const [draft, setDraft] = useState({})
@@ -46,7 +49,7 @@ function Today({ habitsData, fitnessData, mentalData, socialData, goalsData, onO
     .sort((a, b) => (a.lastContacted || '').localeCompare(b.lastContacted || ''))
     .slice(0, 3)
 
-  const checks = [...habits.map(isDone), !!sleep, !!morning, !!evening]
+  const checks = [...(show('habits') ? habits.map(isDone) : []), ...(show('fitness') ? [!!sleep] : []), ...(show('mental') ? [!!morning, !!evening] : [])]
   const left = checks.filter(x => !x).length
 
   // Evening is saved only on request, so a half-filled one never counts
@@ -66,7 +69,7 @@ function Today({ habitsData, fitnessData, mentalData, socialData, goalsData, onO
       <h1 className="fx-title">{left ? `${left} left today` : 'Today is complete'}</h1>
       <div className="fx-rail">{checks.map((c, i) => <i key={i} className={c ? 'on' : ''} />)}</div>
 
-      {actions.length > 0 && (
+      {show('goals') && actions.length > 0 && (
         <section>
           <h2>Do first</h2>
           {actions.map(a => (
@@ -77,6 +80,7 @@ function Today({ habitsData, fitnessData, mentalData, socialData, goalsData, onO
         </section>
       )}
 
+      {show('habits') && (
       <section>
         <h2>Habits</h2>
         {habits.map(h => (
@@ -86,7 +90,9 @@ function Today({ habitsData, fitnessData, mentalData, socialData, goalsData, onO
         ))}
         {!habits.length && <button className="fx-link" onClick={() => onOpen('habits')}>Add a habit in the full app</button>}
       </section>
+      )}
 
+      {show('fitness') && (
       <section>
         <h2>Body</h2>
         <label className="fx-row">
@@ -110,14 +116,18 @@ function Today({ habitsData, fitnessData, mentalData, socialData, goalsData, onO
           </div>
         ))}
       </section>
+      )}
 
+      {show('mental') && (
       <section>
         <h2>Morning</h2>
         <Scale label="Mood" value={morning?.mood} onPick={mood => mentalData.saveMorning({ ...morning, mood })} />
         <input key={log?.id || 'new'} placeholder="Today’s intention" aria-label="Today’s intention" defaultValue={morning?.intention || ''}
           onBlur={e => { const intention = e.target.value.trim(); if (intention !== (morning?.intention || '')) mentalData.saveMorning({ ...morning, intention }) }} />
       </section>
+      )}
 
+      {show('mental') && (
       <section>
         <h2>Evening</h2>
         <Scale label="Stress" value={ev.stress} onPick={stress => setDraft(d => ({ ...d, stress }))} />
@@ -127,8 +137,9 @@ function Today({ habitsData, fitnessData, mentalData, socialData, goalsData, onO
           {evening && !Object.keys(draft).length ? 'Evening saved' : 'Save evening'}
         </button>
       </section>
+      )}
 
-      {people.length > 0 && (
+      {show('social') && people.length > 0 && (
         <section>
           <h2>Reach out to someone</h2>
           {people.map(p => (
@@ -140,9 +151,9 @@ function Today({ habitsData, fitnessData, mentalData, socialData, goalsData, onO
         </section>
       )}
 
-      <section className="fx-chips">
+      {show('learning') && <section className="fx-chips">
         <button onClick={() => onOpen('learn')}>Log learning</button>
-      </section>
+      </section>}
     </>
   )
 }
@@ -210,19 +221,21 @@ function Goals({ goalsData, onOpen }) {
 export default function FocusView({ lifeScore, onExit, onOpen, ...data }) {
   const [tab, setTab] = useState('Today')
   const loading = ['habitsData', 'weeklyData', 'fitnessData', 'mentalData', 'socialData', 'goalsData'].some(k => data[k].loading)
-  const Screen = { Today, Week, Goals }[tab]
+  const { show } = useVisibility()
+  const screens = ['Today', 'Week', 'Goals'].filter(t => t === 'Today' || show(t === 'Week' ? 'weekly' : 'goals'))
+  const Screen = { Today, Week, Goals }[screens.includes(tab) ? tab : 'Today']
 
   return (
     <div className="fx">
       <div className="fx-page">
         <header className="fx-top">
           <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}<small>Life score {lifeScore}</small></span>
-          <button className="btn btn-sm" onClick={onExit}>Full app</button>
+          <div style={{ display: 'flex', gap: 8 }}><SettingsGear /><button className="btn btn-sm" onClick={onExit}>Full app</button></div>
         </header>
         {loading ? <p className="fx-muted">Loading your data…</p> : <Screen {...data} onOpen={onOpen} />}
       </div>
       <nav className="fx-nav">
-        {['Today', 'Week', 'Goals'].map(t => (
+        {screens.map(t => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>{t}</button>
         ))}
       </nav>

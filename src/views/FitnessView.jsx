@@ -1,3 +1,4 @@
+import { Hideable } from '../lib/visibility'
 import { useState, useMemo } from 'react'
 import { formatDate, scoreColor, getWeekStart } from '../lib/utils'
 
@@ -1218,13 +1219,13 @@ export default function FitnessView({ workouts, metrics, foodLogs, loading, logW
       )}
 
       {/* Food section */}
-      <FoodSection
+      <Hideable id="food"><FoodSection
         foodLogs={foodLogs}
         logFood={logFood}
         updateFood={updateFood}
         deleteFood={deleteFood}
         latestWeight={latestWeight}
-      />
+      /></Hideable>
 
       {/* History toggle */}
       <div style={{ marginTop: 28 }}>
@@ -1237,7 +1238,7 @@ export default function FitnessView({ workouts, metrics, foodLogs, loading, logW
         </button>
         {showHistory && (
           <>
-            <CalendarView workouts={workouts} updateWorkout={updateWorkout} deleteWorkout={deleteWorkout} />
+            <Hideable id="calendars"><CalendarView workouts={workouts} updateWorkout={updateWorkout} deleteWorkout={deleteWorkout} /></Hideable>
             <WeekHistoryCards workouts={workouts} />
           </>
         )}

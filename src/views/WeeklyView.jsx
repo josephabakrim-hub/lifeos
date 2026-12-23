@@ -1,3 +1,4 @@
+import { Hideable } from '../lib/visibility'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { getWeekLabel, getWeekStart, formatDate } from '../lib/utils'
 
@@ -1141,12 +1142,12 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
           {showHistory ? '▲ Hide history' : '▼ Show history (calendar)'}
         </button>
         {showHistory && (
-          <WeeklyCalendar
+          <Hideable id="calendars"><WeeklyCalendar
             plans={plans.filter(p => p.weekStart !== getWeekStart())}
             allPlans={plans}
             savePlanForWeek={savePlanForWeek}
             deletePlan={deletePlan}
-          />
+          /></Hideable>
         )}
       </div>
 
