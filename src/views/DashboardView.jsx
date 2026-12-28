@@ -5,8 +5,8 @@ import { calcIdealLifeScore, calcLifeScore, IDEAL_WEEKLY_BENCHMARKS, PILLAR_WEIG
 import { scoreColor, formatDate } from '../lib/utils'
 
 const PILLAR_META = [
-  { key: 'habits',   label: 'Habits',   icon: '🧠', tab: 'habits',  pillar: 'habits'   },
   { key: 'weekly',   label: 'Weekly',   icon: '📅', tab: 'weekly',  pillar: 'weekly'   },
+  { key: 'habits',   label: 'Habits',   icon: '🧠', tab: 'habits',  pillar: 'habits'   },
   { key: 'fitness',  label: 'Fitness',  icon: '💪', tab: 'fitness', pillar: 'fitness'  },
   { key: 'mental',   label: 'Mental',   icon: '🧘', tab: 'mental',  pillar: 'mental'   },
   { key: 'social',   label: 'Social',   icon: '❤️', tab: 'social',  pillar: 'social'   },

@@ -3,7 +3,7 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { db } from './firebase'
 
 export const GROUPS = {
-  Sections: [['habits', 'Habits'], ['weekly', 'Weekly'], ['fitness', 'Fitness'], ['mental', 'Mental'], ['social', 'Social'], ['learning', 'Learning'], ['goals', 'Goals'], ['ideal', 'Ideal Joseph']],
+  Sections: [['weekly', 'Weekly'], ['habits', 'Habits'], ['fitness', 'Fitness'], ['mental', 'Mental'], ['social', 'Social'], ['learning', 'Learning'], ['goals', 'Goals'], ['ideal', 'Ideal Joseph']],
   'Extra blocks': [['banners', 'Reminder banners'], ['snapshot', 'Dashboard: today snapshot'], ['checklist', 'Dashboard: daily checklist'], ['activeGoals', 'Dashboard: active goals'], ['calendars', 'Calendars'], ['food', 'Food and nutrition']],
   'Weekly page': [['wk_urgency', 'Mid-week urgency panel'], ['wk_score', 'Execution score card and tips'], ['wk_allQuestions', 'All 7 reflection questions']],
   'Mental page': [['mn_morningExtras', 'Energy, gratitude, breathing'], ['mn_eveningExtras', 'End-of-day mood, one word, extra practices'], ['mn_practices', 'Daily practices card'], ['mn_ideal', 'Ideal Joseph sub-tab'], ['mn_charts', 'Stress and clarity charts']],

@@ -24,8 +24,8 @@ import FocusView              from './views/FocusView'
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard',   icon: '⚡' },
-  { id: 'habits',    label: 'Habits',       icon: '🧠' },
   { id: 'weekly',    label: 'Weekly',       icon: '📅' },
+  { id: 'habits',    label: 'Habits',       icon: '🧠' },
   { id: 'fitness',   label: 'Fitness',      icon: '💪' },
   { id: 'mental',    label: 'Mental',       icon: '🧘' },
   { id: 'social',    label: 'Social',       icon: '❤️' },
