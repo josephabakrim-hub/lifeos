@@ -1,3 +1,4 @@
+import { useVisibility } from '../lib/visibility'
 import { Hideable } from '../lib/visibility'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { getWeekLabel, getWeekStart, formatDate } from '../lib/utils'
@@ -6,7 +7,7 @@ import { getWeekLabel, getWeekStart, formatDate } from '../lib/utils'
 
 const REFLECTION_QUESTIONS = [
   { key: 'wentWell',       label: 'What went well this week?',             placeholder: 'Wins, progress, things that clicked...' },
-  { key: 'wentWrong',      label: 'What went wrong?',                      placeholder: 'Failures, missed targets, blockers...' },
+  { key: 'wentWrong',      label: 'What got in the way?',                      placeholder: 'Failures, missed targets, blockers...' },
   { key: 'lackDiscipline', label: 'Where did I lack discipline?',          placeholder: 'Habits skipped, distractions, weak moments...' },
   { key: 'biggestWin',     label: 'Biggest win this week?',                placeholder: "The one thing you're most proud of..." },
   { key: 'mentalState',    label: 'How was my mental state this week?',    placeholder: 'Energy, focus, mood, anxiety, clarity...' },
@@ -15,6 +16,8 @@ const REFLECTION_QUESTIONS = [
 ]
 
 // Cal Newport: 4h deep work/day × 7 days = 28h, but realistically Mon–Fri = 20h minimum viable
+const CORE_QUESTIONS = ['wentWell', 'wentWrong', 'improve']
+
 const DEEP_WORK_TARGET     = 28   // weekly target hours (display)
 const DEEP_WORK_DAILY_GOAL = 4    // h/day ideal (Newport standard)
 
@@ -29,22 +32,26 @@ const DEFAULT_GOALS = () => [
 
 // ─── 12 Week Year Quarter Engine ──────────────────────────────────────────────
 
-function get12WYInfo(quarterStartStr) {
-  if (!quarterStartStr) return null
-  const start  = new Date(quarterStartStr + 'T00:00:00')
-  const today  = new Date(); today.setHours(0,0,0,0)
-  const diffMs = today - start
-  const diffDays = Math.floor(diffMs / 86400000)
-  if (diffDays < 0 || diffDays > 84) return null   // 12 weeks = 84 days
+// 2027: four cycles of 12 work weeks, each followed by 1 review week
+const CYCLES_2027 = ['2027-01-04', '2027-04-05', '2027-07-05', '2027-10-04']
 
-  const currentWeekNum = Math.floor(diffDays / 7) + 1   // 1-indexed
-  const daysIntoWeek   = diffDays % 7
-  const daysLeft       = 84 - diffDays
-  const weeksLeft      = Math.ceil(daysLeft / 7)
-  const pct            = Math.round((diffDays / 84) * 100)
-  const isEndgame      = currentWeekNum >= 8
-
-  return { currentWeekNum, daysIntoWeek, daysLeft, weeksLeft, pct, isEndgame, quarterStart: quarterStartStr }
+function get12WYInfo() {
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  if (today < new Date(CYCLES_2027[0] + 'T00:00:00')) {
+    return { note: 'Warm-up until Sunday, Jan 3. Plan your 12-week goals. Week 1 starts Monday, Jan 4.' }
+  }
+  for (let c = 0; c < CYCLES_2027.length; c++) {
+    const diffDays = Math.round((today - new Date(CYCLES_2027[c] + 'T00:00:00')) / 86400000)
+    if (diffDays < 0 || diffDays >= 91) continue
+    if (diffDays >= 84) return { note: `Cycle ${c + 1} review week. Score the cycle and set the next 12-week goals.` }
+    const currentWeekNum = Math.floor(diffDays / 7) + 1
+    return {
+      cycle: c + 1, currentWeekNum, daysIntoWeek: diffDays % 7, daysLeft: 84 - diffDays,
+      weeksLeft: Math.ceil((84 - diffDays) / 7), pct: Math.round((diffDays / 84) * 100),
+      isEndgame: currentWeekNum >= 8, quarterStart: CYCLES_2027[c],
+    }
+  }
+  return null
 }
 
 // ─── Mid-week urgency helpers ─────────────────────────────────────────────────
@@ -81,6 +88,7 @@ function getUrgencyState(completedGoals, totalGoals, deepWorkVal, dayOfWeek) {
 // ─── Past-week edit modal ─────────────────────────────────────────────────────
 
 function PastWeekModal({ weekStart, plan, onClose, onSave }) {
+  const { show } = useVisibility()
   const [goals,            setGoals]          = useState(plan?.goals?.length ? plan.goals : DEFAULT_GOALS())
   const [reflection,       setReflection]     = useState(plan?.reflection || {})
   const [sundayReviewDone, setSunday]         = useState(plan?.sundayReviewDone ?? plan?.sundayPlanDone ?? false)
@@ -101,7 +109,7 @@ function PastWeekModal({ weekStart, plan, onClose, onSave }) {
   }
 
   function setRef(key, val) { setReflection(r => ({ ...r, [key]: val })) }
-  function addGoal()    { if (goals.length < 5) setGoals(g => [...g, { text: '', done: false }]) }
+  function addGoal()    { setGoals(g => [...g, { text: '', done: false }]) }
   function removeGoal(i){ if (goals.length > 3) setGoals(g => g.filter((_, idx) => idx !== i)) }
 
   return (
@@ -143,7 +151,7 @@ function PastWeekModal({ weekStart, plan, onClose, onSave }) {
         <div className="form-group">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
             <label style={{ margin: 0 }}>Goals this week <span style={{ color: 'var(--text3)', fontWeight: 400 }}>(3–5)</span></label>
-            {goals.length < 5 && (
+            {(
               <button onClick={addGoal} style={{ background: 'none', border: '1px dashed var(--border2)', borderRadius: 6, color: 'var(--text3)', fontSize: 12, padding: '2px 10px', cursor: 'pointer' }}>+ Add</button>
             )}
           </div>
@@ -163,7 +171,7 @@ function PastWeekModal({ weekStart, plan, onClose, onSave }) {
 
         <div className="form-group">
           <label>Weekly reflection</label>
-          {REFLECTION_QUESTIONS.map((q, i) => (
+          {REFLECTION_QUESTIONS.filter(q => show('wk_allQuestions') || CORE_QUESTIONS.includes(q.key)).map((q, i) => (
             <div key={q.key} style={{ marginBottom: 12 }}>
               <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text2)', marginBottom: 4 }}>
                 <span style={{ color: 'var(--accent)', marginRight: 6 }}>{i + 1}.</span>{q.label}
@@ -515,14 +523,14 @@ function QuarterBar({ qInfo, onSetup }) {
           </div>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)' }}>
-              Week {currentWeekNum} of 12 &nbsp;·&nbsp; 12 Week Year
+              Week {currentWeekNum} of 12 &nbsp;·&nbsp; 2027 Cycle {qInfo.cycle}
             </div>
             <div style={{ fontSize: 12, color: isEndgame ? '#ef4444' : 'var(--text3)', marginTop: 1, fontWeight: isEndgame ? 700 : 400 }}>
               {urgencyMsg}
             </div>
           </div>
         </div>
-        <button className="btn btn-sm" onClick={onSetup} style={{ fontSize: 11 }}>Reset quarter</button>
+        
       </div>
 
       {/* Progress bar — 12 week segments */}
@@ -719,6 +727,7 @@ function DeepWorkTracker({ deepWorkDays, onChange, todayDayKey }) {
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, savePlanForWeek, updatePlan, deletePlan, getWeekScore, goalsData }) {
+  const { show } = useVisibility()
   const currentPlan  = getCurrentPlan()
   const weekLabel    = getWeekLabel(getWeekStart())
   const weekScore    = getWeekScore()
@@ -767,7 +776,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
   const dayOfWeek      = getDayOfWeek()
 
   // 12WY quarter info
-  const qInfo = useMemo(() => get12WYInfo(quarterStart), [quarterStart])
+  const qInfo = get12WYInfo()
 
   // Live goal progress lookup from goalsData
   const goalProgressMap = useMemo(() => {
@@ -808,8 +817,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
   }
 
   function addGoal() {
-    if (goals.length >= 5) return
-    const updated = [...goals, { text: '', done: false }]
+        const updated = [...goals, { text: '', done: false }]
     setGoals(updated)
     scheduleAutoSave(updated, deepWorkDays)
   }
@@ -883,18 +891,20 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
       </div>
 
       {/* ── 12 Week Year quarter bar ── */}
-      <QuarterBar qInfo={qInfo} onSetup={() => setQuarterSetupOpen(true)} />
+      {qInfo?.note
+        ? <div className="card" style={{ marginBottom: 16, fontSize: 13 }}>📆 {qInfo.note}</div>
+        : qInfo && <QuarterBar qInfo={qInfo} />}
 
       {/* ── Mid-week urgency panel ── */}
-      <UrgencyPanel
+      {show('wk_urgency') && <UrgencyPanel
         completedGoals={completedGoals}
         totalGoals={totalGoals}
         deepWorkVal={deepWorkVal}
         dayOfWeek={dayOfWeek}
-      />
+      />}
 
       {/* ── Rituals + Execution score ── */}
-      <div className="grid-2" style={{ marginBottom: 16 }}>
+      <div className={show('wk_score') ? 'grid-2' : ''} style={{ marginBottom: 16 }}>
         <div className="card">
           <div className="card-title">Weekly rituals</div>
 
@@ -948,6 +958,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
         </div>
 
         {/* ── Execution score card ── */}
+        {show('wk_score') && (
         <div className="card">
           <div className="card-title">Execution score</div>
           <div style={{ textAlign: 'center', marginBottom: 16 }}>
@@ -996,6 +1007,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
             <strong style={{ color: 'var(--text2)' }}>Deep Work (Newport):</strong> Undistracted, cognitively demanding work is what moves the needle on your goals. It now counts for <strong style={{ color: 'var(--accent2)' }}>15% of your score</strong> — because logging it and doing it are two different things.
           </div>
         </div>
+        )}
       </div>
 
       {/* ── Goals this week ── */}
@@ -1007,7 +1019,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
               3 goals minimum · 🎯 links to a milestone · live progress shown · check off when done
             </div>
           </div>
-          {goals.length < 5 && (
+          {(
             <button
               onClick={addGoal}
               style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 12px', borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: 'pointer', background: 'none', border: '1px dashed var(--border2)', color: 'var(--text3)', transition: 'all 0.15s' }}
@@ -1121,7 +1133,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
           Fill this in on Sunday evening as part of your closing ritual — before planning next week
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {REFLECTION_QUESTIONS.map((q, i) => (
+          {REFLECTION_QUESTIONS.filter(q => show('wk_allQuestions') || CORE_QUESTIONS.includes(q.key)).map((q, i) => (
             <div key={q.key}>
               <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text2)', marginBottom: 6 }}>
                 <span style={{ color: 'var(--accent)', marginRight: 6, fontWeight: 700 }}>{i + 1}.</span>{q.label}
