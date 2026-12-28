@@ -1,3 +1,4 @@
+import SocialQuick from './SocialQuick'
 import { Hideable } from '../lib/visibility'
 import { useState, useMemo } from 'react'
 import { formatDate } from '../lib/utils'
@@ -863,8 +864,8 @@ function IdealSection({ people, currentLog, getWeekScore }) {
 
 // ─── Main view ────────────────────────────────────────────────────────────────
 
-export default function SocialView({ people, logs, loading, addPerson, updatePerson, deletePerson, archivePerson, unarchivePerson, markContacted, getCurrentLog, saveLog, deleteLog, getWeekScore, getInsights }) {
-  const [subTab, setSubTab] = useState('people')
+export default function SocialView({ people, logs, loading, addPerson, updatePerson, deletePerson, archivePerson, unarchivePerson, markContacted, getCurrentLog, saveLog, deleteLog, getWeekScore, getInsights, getWeekStart }) {
+  const [subTab, setSubTab] = useState('quick')
   const [showHistory, setShowHistory] = useState(false)
 
   const currentLog = getCurrentLog()
@@ -889,6 +890,7 @@ export default function SocialView({ people, logs, loading, addPerson, updatePer
       {/* Sub-tab pills */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 20 }}>
         {[
+          { id: 'quick',      label: '⚡ Check-in' },
           { id: 'people',     label: '👥 My People' },
           { id: 'reflection', label: '📋 Weekly' },
           { id: 'ideal',      label: '👤 Ideal Joseph' },
@@ -901,6 +903,11 @@ export default function SocialView({ people, logs, loading, addPerson, updatePer
           }}>{t.label}</button>
         ))}
       </div>
+
+      {subTab === 'quick' && (
+        <SocialQuick people={people} categories={CATEGORIES} currentLog={currentLog} saveLog={saveLog}
+          markContacted={markContacted} updatePerson={updatePerson} addPerson={addPerson} weekStart={getWeekStart()} />
+      )}
 
       {subTab === 'people' && (
         <>

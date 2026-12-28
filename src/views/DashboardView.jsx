@@ -116,7 +116,7 @@ function DailyChecklistCard({ checks, dailyScore, onTabChange }) {
 // ─── Main Dashboard ───────────────────────────────────────────────────────────
 
 export default function DashboardView({ pillarScores, lifeScore, habitsData, weeklyData, fitnessData, mentalData, socialData, learnData, goalsData, onTabChange, journeyStartDate, dayNumber }) {
-  const [viewMode, setViewMode] = useState('daily') // 'daily' | 'weekly'
+  const [viewMode, setViewMode] = useState('weekly') // 'daily' | 'weekly'
 
   const { show } = useVisibility()
   const pillars = PILLAR_META.filter(p => show(p.key))
