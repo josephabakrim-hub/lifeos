@@ -1,3 +1,4 @@
+import { useVisibility } from '../lib/visibility'
 import { useState } from 'react'
 import { formatDate, scoreColor } from '../lib/utils'
 
@@ -716,6 +717,7 @@ function GoalCard({
   addTask, toggleTask, deleteTask, setNextAction, editTask,
   logDailyOneThing, onWOOP, onEdit,
 }) {
+  const { show } = useVisibility()
   const category       = CATEGORIES.includes(goal.category) ? goal.category : 'Other'
   const progress       = goal.progress || 0
   const milestones     = goal.milestones || []
@@ -872,22 +874,27 @@ function GoalCard({
               {allTasks.length > 0 && (
                 <span style={{ fontSize: 11, color: 'var(--text3)' }}>✅ {doneTasks}/{allTasks.length}</span>
               )}
+{show('gl_onething') && <>
               {streak > 0 && (
                 <span style={{ fontSize: 11, color: streak >= 7 ? '#f97316' : '#f59e0b' }}>🔥 {streak}d</span>
               )}
               {todayOneThing && (
                 <span style={{ fontSize: 11, color: '#22c55e' }}>✓ ONE Thing</span>
               )}
+</>}
+{show('gl_weekly') && <>
               {thisWeekCommit && (
                 <span style={{ fontSize: 11, color: '#7c6aff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 180 }}>
                   📅 {thisWeekCommit.text}
                 </span>
               )}
+</>}
             </div>
           </div>
 
           {/* Action buttons */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5, flexShrink: 0 }} onClick={e => e.stopPropagation()}>
+{show('gl_onething') && <>
             <button
               className="btn btn-sm"
               style={{ background: todayOneThing ? 'var(--green-bg)' : 'var(--bg3)', borderColor: todayOneThing ? 'var(--green)' : 'var(--border2)', color: todayOneThing ? 'var(--green)' : 'var(--text)', fontSize: 11, whiteSpace: 'nowrap' }}
@@ -895,6 +902,7 @@ function GoalCard({
             >
               {todayOneThing ? '✓ Done' : '🎯 ONE Thing'}
             </button>
+</>}
             <button
               className="btn btn-sm"
               style={{ fontSize: 11, background: 'rgba(159,145,255,0.08)', borderColor: 'rgba(159,145,255,0.3)', color: '#9f91ff' }}
@@ -918,6 +926,7 @@ function GoalCard({
           )}
 
           {/* Weekly bridge */}
+{show('gl_weekly') && <>
           <div style={{ marginBottom: 12, marginTop: 4, padding: '10px 14px', borderRadius: 10, background: thisWeekCommit ? 'rgba(124,106,255,0.07)' : 'rgba(245,158,11,0.05)', border: `1px solid ${thisWeekCommit ? 'rgba(124,106,255,0.25)' : 'rgba(245,158,11,0.2)'}`, display: 'flex', alignItems: 'flex-start', gap: 10 }}>
             <span style={{ fontSize: 14, flexShrink: 0, marginTop: 1 }}>{thisWeekCommit ? '📅' : '⚡'}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
@@ -934,8 +943,10 @@ function GoalCard({
               )}
             </div>
           </div>
+</>}
 
           {/* Deadline timeline */}
+{show('gl_extras') && <>
           {goal.targetDate && (() => {
             const days = getCountdown(goal.targetDate)
             const isOv = days < 0 && progress < 100
@@ -969,6 +980,7 @@ function GoalCard({
               </div>
             )
           })()}
+</>}
 
           {/* WOOP */}
           <div style={{ marginBottom: 16 }}>
@@ -1004,6 +1016,7 @@ function GoalCard({
           )}
 
           {/* ONE Thing log — toggleable */}
+{show('gl_onething') && <>
           {goal.oneThing?.length > 0 && (
             <div style={{ marginTop: 14 }}>
               <button
@@ -1027,6 +1040,7 @@ function GoalCard({
               ))}
             </div>
           )}
+</>}
 
           {/* Manual progress + actions footer */}
           <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', paddingTop: 14, borderTop: '1px solid var(--border)' }}>
@@ -1295,6 +1309,7 @@ export default function GoalsView({
   getWeekScore,
   getNextActions,
 }) {
+  const { show } = useVisibility()
   const [showGoalModal,     setShowGoalModal]     = useState(false)
   const [showOneThingModal, setShowOneThingModal] = useState(false)
   const [showWeeklyModal,   setShowWeeklyModal]   = useState(false)
@@ -1386,12 +1401,14 @@ export default function GoalsView({
             )}
           </button>
 
+{show('gl_weekly') && <>
           {activeGoals.length > 0 && (
             <button
               onClick={() => setShowWeeklyModal(true)}
               style={{ padding: '8px 14px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', border: '1px solid rgba(124,106,255,0.4)', background: 'rgba(124,106,255,0.1)', color: '#7c6aff' }}
             >📅 Weekly commit</button>
           )}
+</>}
 
           <button
             className="btn btn-primary"
@@ -1401,6 +1418,7 @@ export default function GoalsView({
       </div>
 
       {/* ── Stats strip ── */}
+{show('gl_extras') && <>
       {activeGoals.length > 0 && (
         <div style={{ display: 'flex', gap: 12, marginBottom: 18, flexWrap: 'wrap' }}>
           {[
@@ -1419,6 +1437,7 @@ export default function GoalsView({
           ))}
         </div>
       )}
+</>}
 
       {/* ── Focus Mode panel ── */}
       {showFocusMode && (
@@ -1430,6 +1449,7 @@ export default function GoalsView({
       )}
 
       {/* ── Banners ── */}
+{show('gl_weekly') && <>
       {(() => {
         const today = new Date()
         const dayOfWeek = today.getDay()
@@ -1449,6 +1469,7 @@ export default function GoalsView({
           </div>
         )
       })()}
+</>}
 
       {/* Overdue banner */}
       {(() => {
@@ -1467,6 +1488,7 @@ export default function GoalsView({
       })()}
 
       {/* ── Category filter ── */}
+{show('gl_extras') && <>
       {usedCategories.length > 2 && (
         <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
           {usedCategories.map(cat => (
@@ -1486,6 +1508,7 @@ export default function GoalsView({
           ))}
         </div>
       )}
+</>}
 
       {/* ── Goals list ── */}
       {sortedGoals.length === 0 ? (
