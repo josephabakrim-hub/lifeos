@@ -931,6 +931,7 @@ export default function SocialView({ people, logs, loading, addPerson, updatePer
             getWeekScore={getWeekScore}
           />
           {/* History toggle */}
+          <Hideable id="calendars">
           <div style={{ marginTop: 28 }}>
             <button
               className="btn"
@@ -941,6 +942,7 @@ export default function SocialView({ people, logs, loading, addPerson, updatePer
             </button>
             {showHistory && <Hideable id="calendars"><SocialCalendar logs={logs} people={people} saveLog={saveLog} deleteLog={deleteLog} /></Hideable>}
           </div>
+          </Hideable>
         </>
       )}
 

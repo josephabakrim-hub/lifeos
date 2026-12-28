@@ -1,3 +1,4 @@
+import { useVisibility } from '../lib/visibility'
 import { Hideable } from '../lib/visibility'
 import { useState, useMemo } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
@@ -37,15 +38,13 @@ function SliderInput({ label, value, onChange, labels, color = 'var(--accent)' }
     <div className="form-group">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
         <label style={{ marginBottom: 0 }}>{label}</label>
-        <span style={{ fontSize: 14, fontWeight: 700, color }}>{labels[value]}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color }}>{value ? labels[value] : 'Not rated'}</span>
       </div>
-      <input
-        type="range" min={1} max={5} step={1} value={value}
-        onChange={e => onChange(parseInt(e.target.value))}
-        style={{ width: '100%', accentColor: color }}
-      />
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--text3)', marginTop: 2 }}>
-        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+      <div style={{ display: 'flex', gap: 6 }}>
+        {[1, 2, 3, 4, 5].map(n => (
+          <button key={n} type="button" className="btn" aria-pressed={value === n} onClick={() => onChange(n)}
+            style={{ flex: 1, justifyContent: 'center', minHeight: 40, ...(value === n && { background: color, borderColor: color, color: '#fff' }) }}>{n}</button>
+        ))}
       </div>
     </div>
   )
@@ -66,8 +65,9 @@ function ScoreDot({ value, max = 5, color }) {
 // ─── Modals ───────────────────────────────────────────────────────────────────
 
 function MorningModal({ onClose, onSave, existing }) {
-  const [mood,      setMood]      = useState(existing?.mood      || 3)
-  const [energy,    setEnergy]    = useState(existing?.energy    || 3)
+  const { show } = useVisibility()
+  const [mood,      setMood]      = useState(existing?.mood      || null)
+  const [energy,    setEnergy]    = useState(existing?.energy    || null)
   const [intention, setIntention] = useState(existing?.intention || '')
   const [g1, setG1] = useState(existing?.gratitude?.[0] || '')
   const [g2, setG2] = useState(existing?.gratitude?.[1] || '')
@@ -85,13 +85,14 @@ function MorningModal({ onClose, onSave, existing }) {
         <div className="modal-title">🌅 Morning Intention</div>
 
         <SliderInput label="Mood" value={mood} onChange={setMood} labels={MOOD_LABELS} color="#f59e0b" />
-        <SliderInput label="Energy" value={energy} onChange={setEnergy} labels={MOOD_LABELS} color="#22c55e" />
+        {show('mn_morningExtras') && <SliderInput label="Energy" value={energy} onChange={setEnergy} labels={MOOD_LABELS} color="#22c55e" />}
 
         <div className="form-group">
           <label>Today's intention</label>
           <input value={intention} onChange={e => setIntention(e.target.value)} placeholder="I intend to stay patient and not force trades today..." />
         </div>
 
+        {show('mn_morningExtras') && (<>
         <div className="form-group">
           <label>Gratitude — 3 things</label>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -110,6 +111,7 @@ function MorningModal({ onClose, onSave, existing }) {
           </div>
           <span style={{ fontSize: 14, fontWeight: 600 }}>🫁 Morning breathing / physiological sigh done</span>
         </div>
+        </>)}
 
         <div className="modal-footer">
           <button className="btn" onClick={onClose}>Cancel</button>
@@ -121,9 +123,10 @@ function MorningModal({ onClose, onSave, existing }) {
 }
 
 function EveningModal({ onClose, onSave, existing, morningIntention }) {
-  const [mood,       setMood]       = useState(existing?.mood       || 3)
-  const [stress,     setStress]     = useState(existing?.stress     || 2)
-  const [clarity,    setClarity]    = useState(existing?.clarity    || 3)
+  const { show } = useVisibility()
+  const [mood,       setMood]       = useState(existing?.mood       || null)
+  const [stress,     setStress]     = useState(existing?.stress     || null)
+  const [clarity,    setClarity]    = useState(existing?.clarity    || null)
   const [intentKept, setIntentKept] = useState(existing?.intentKept || '')
   const [oneWord,    setOneWord]    = useState(existing?.oneWord    || '')
   const [triggers,   setTriggers]   = useState(existing?.triggers   || [])
@@ -152,7 +155,7 @@ function EveningModal({ onClose, onSave, existing, morningIntention }) {
       <div className="modal" style={{ maxWidth: 540, maxHeight: '90vh', overflowY: 'auto' }} onClick={e => e.stopPropagation()}>
         <div className="modal-title">🌙 Evening Reflection</div>
 
-        <SliderInput label="Mood — how did the day end?" value={mood} onChange={setMood} labels={MOOD_LABELS} color="#7c6aff" />
+        {show('mn_eveningExtras') && <SliderInput label="Mood — how did the day end?" value={mood} onChange={setMood} labels={MOOD_LABELS} color="#7c6aff" />}
         <SliderInput label="Stress level" value={stress} onChange={setStress} labels={STRESS_LABELS} color="#ef4444" />
         <SliderInput label="Clarity / focus" value={clarity} onChange={setClarity} labels={CLARITY_LABELS} color="#3b82f6" />
 
@@ -173,10 +176,12 @@ function EveningModal({ onClose, onSave, existing, morningIntention }) {
           </div>
         )}
 
+        {show('mn_eveningExtras') && (
         <div className="form-group">
           <label>One word to describe today</label>
           <input value={oneWord} onChange={e => setOneWord(e.target.value)} placeholder="e.g. focused, scattered, disciplined, heavy..." maxLength={30} />
         </div>
+        )}
 
         {/* Trigger log */}
         <div className="form-group">
@@ -218,7 +223,7 @@ function EveningModal({ onClose, onSave, existing, morningIntention }) {
             { key: 'quietTime',        label: '🤫 Quiet time — 10 min no phone' },
             { key: 'meditation',       label: '🧘 Meditation' },
             { key: 'reframedSelfTalk', label: '🧠 Caught and reframed negative self-talk' },
-          ].map(({ key, label }) => (
+          ].filter(x => x.key === 'meditation' || show('mn_eveningExtras')).map(({ key, label }) => (
             <div key={key} onClick={() => togglePractice(key)} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 8, cursor: 'pointer', marginBottom: 6, background: practices[key] ? 'rgba(34,197,94,0.1)' : 'var(--bg3)', border: `1px solid ${practices[key] ? 'var(--green)' : 'var(--border2)'}` }}>
               <div style={{ width: 18, height: 18, borderRadius: 4, border: `2px solid ${practices[key] ? 'var(--green)' : 'var(--border2)'}`, background: practices[key] ? 'var(--green)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 {practices[key] && <span style={{ color: '#fff', fontSize: 11 }}>✓</span>}
@@ -240,6 +245,7 @@ function EveningModal({ onClose, onSave, existing, morningIntention }) {
 // ─── Today sub-section ────────────────────────────────────────────────────────
 
 function TodaySection({ todayLog, saveMorning, saveEvening, deleteLog }) {
+  const { show } = useVisibility()
   const [showMorning, setShowMorning] = useState(false)
   const [showEvening, setShowEvening] = useState(false)
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
@@ -289,12 +295,14 @@ function TodaySection({ todayLog, saveMorning, saveEvening, deleteLog }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div>
                 <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 3 }}>MOOD</div>
-                <ScoreDot value={morning.mood} color="#f59e0b" />
+                {morning.mood ? <ScoreDot value={morning.mood} color="#f59e0b" /> : '—'}
               </div>
+              {morning.energy && (
               <div>
                 <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 3 }}>ENERGY</div>
                 <ScoreDot value={morning.energy} color="#22c55e" />
               </div>
+              )}
               {morning.intention && (
                 <div style={{ fontSize: 13, color: 'var(--text2)', fontStyle: 'italic', padding: '8px 10px', background: 'var(--bg3)', borderRadius: 6, borderLeft: '2px solid #f59e0b' }}>
                   "{morning.intention}"
@@ -332,10 +340,12 @@ function TodaySection({ todayLog, saveMorning, saveEvening, deleteLog }) {
           </div>
           {evening ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {evening.mood && (
               <div>
                 <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 3 }}>MOOD</div>
                 <ScoreDot value={evening.mood} color="#7c6aff" />
               </div>
+              )}
               <div>
                 <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 3 }}>STRESS</div>
                 <ScoreDot value={evening.stress} color="#ef4444" />
@@ -367,7 +377,7 @@ function TodaySection({ todayLog, saveMorning, saveEvening, deleteLog }) {
         </div>
       </div>
 
-      {/* Daily practices summary */}
+      {show('mn_practices') && (
       <div className="card">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <div className="card-title" style={{ margin: 0 }}>Daily mental practices</div>
@@ -394,6 +404,7 @@ function TodaySection({ todayLog, saveMorning, saveEvening, deleteLog }) {
           <div className="progress-fill" style={{ width: `${practiceScore}%`, background: practiceScore >= 80 ? 'var(--green)' : 'var(--amber)' }} />
         </div>
       </div>
+      )}
 
       {showMorning && (
         <MorningModal existing={morning} onClose={() => setShowMorning(false)} onSave={saveMorning} />
@@ -408,6 +419,7 @@ function TodaySection({ todayLog, saveMorning, saveEvening, deleteLog }) {
 // ─── Trends sub-section ───────────────────────────────────────────────────────
 
 function TrendsSection({ last30Days, weekStats }) {
+  const { show } = useVisibility()
   const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 
   const moodData = last30Days.map(d => ({
@@ -465,7 +477,7 @@ function TrendsSection({ last30Days, weekStats }) {
         </ResponsiveContainer>
       </div>
 
-      {/* Stress chart */}
+      {show('mn_charts') && (
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="card-title">Stress — last 30 days</div>
         <ResponsiveContainer width="100%" height={160}>
@@ -479,8 +491,9 @@ function TrendsSection({ last30Days, weekStats }) {
         </ResponsiveContainer>
         <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>Lower is better — Ideal Joseph: 2/5</div>
       </div>
+      )}
 
-      {/* Clarity chart */}
+      {show('mn_charts') && (
       <div className="card">
         <div className="card-title">Clarity / Focus — last 30 days</div>
         <ResponsiveContainer width="100%" height={160}>
@@ -494,6 +507,7 @@ function TrendsSection({ last30Days, weekStats }) {
         </ResponsiveContainer>
         <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>Higher is better — Ideal Joseph: 4.5/5</div>
       </div>
+      )}
     </div>
   )
 }
@@ -624,7 +638,7 @@ function MentalCalendar({ logs, saveMorning, saveEvening, deleteLog }) {
           const day     = i + 1
           const dateStr = `${year}-${String(month + 1).padStart(2,'0')}-${String(day).padStart(2,'0')}`
           const log     = logByDate[dateStr]
-          const isToday = dateStr === new Date().toISOString().split('T')[0]
+          const isToday = dateStr === formatDate()
           const dc      = dotColor(log)
           return (
             <div
@@ -667,7 +681,7 @@ function MentalCalendar({ logs, saveMorning, saveEvening, deleteLog }) {
                   </div>
                   <div style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
                     <span>Mood: <strong>{MOOD_LABELS[log.morning.mood]}</strong></span>
-                    <span>Energy: <strong>{log.morning.energy}/5</strong></span>
+                    {log.morning.energy && <span>Energy: <strong>{log.morning.energy}/5</strong></span>}
                     {log.morning.intention && (
                       <span style={{ fontSize: 12, color: 'var(--text3)', fontStyle: 'italic', borderLeft: '2px solid #f59e0b', paddingLeft: 6 }}>"{log.morning.intention}"</span>
                     )}
@@ -692,7 +706,7 @@ function MentalCalendar({ logs, saveMorning, saveEvening, deleteLog }) {
                     </div>
                   </div>
                   <div style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span>Mood: <strong>{MOOD_LABELS[log.evening.mood]}</strong></span>
+                    {log.evening.mood && <span>Mood: <strong>{MOOD_LABELS[log.evening.mood]}</strong></span>}
                     <span>Stress: <strong>{STRESS_LABELS[log.evening.stress]}</strong></span>
                     <span>Clarity: <strong>{CLARITY_LABELS[log.evening.clarity]}</strong></span>
                     {log.evening.oneWord && <span style={{ color: 'var(--accent)', fontWeight: 700 }}>"{log.evening.oneWord}"</span>}
@@ -751,6 +765,7 @@ function MentalCalendar({ logs, saveMorning, saveEvening, deleteLog }) {
 // ─── Main view ────────────────────────────────────────────────────────────────
 
 export default function MentalView({ logs, loading, saveMorning, saveEvening, deleteLog, getTodayLog, getWeekStats, getLast30DaysData }) {
+  const { show } = useVisibility()
   const [subTab,      setSubTab]      = useState('today')
   const [showHistory, setShowHistory] = useState(false)
 
@@ -780,7 +795,7 @@ export default function MentalView({ logs, loading, saveMorning, saveEvening, de
 
       {/* Sub-tab pills */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 20 }}>
-        {[{ id: 'today', label: '🌅 Today' }, { id: 'trends', label: '📈 Trends' }, { id: 'ideal', label: '👤 Ideal Joseph' }].map(t => (
+        {[{ id: 'today', label: '🌅 Today' }, { id: 'trends', label: '📈 Trends' }, { id: 'ideal', label: '👤 Ideal Joseph' }].filter(t => t.id !== 'ideal' || show('mn_ideal')).map(t => (
           <button key={t.id} onClick={() => setSubTab(t.id)} style={{
             padding: '7px 16px', borderRadius: 20, fontSize: 13, fontWeight: 600, cursor: 'pointer',
             background: subTab === t.id ? 'var(--accent)' : 'var(--bg3)',
@@ -794,6 +809,7 @@ export default function MentalView({ logs, loading, saveMorning, saveEvening, de
         <>
           <TodaySection todayLog={todayLog} saveMorning={saveMorning} saveEvening={saveEvening} deleteLog={handleDeleteLog} />
           {/* History toggle */}
+          <Hideable id="calendars">
           <div style={{ marginTop: 24 }}>
             <button
               className="btn"
@@ -804,10 +820,11 @@ export default function MentalView({ logs, loading, saveMorning, saveEvening, de
             </button>
             {showHistory && <Hideable id="calendars"><MentalCalendar logs={logs} saveMorning={saveMorning} saveEvening={saveEvening} deleteLog={handleDeleteLog} /></Hideable>}
           </div>
+          </Hideable>
         </>
       )}
       {subTab === 'trends' && <TrendsSection last30Days={last30Days} weekStats={weekStats} />}
-      {subTab === 'ideal' && <IdealSection weekStats={weekStats} />}
+      {subTab === 'ideal' && show('mn_ideal') && <IdealSection weekStats={weekStats} />}
     </div>
   )
 }

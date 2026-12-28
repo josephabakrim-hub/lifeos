@@ -1149,6 +1149,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
       </button>
 
       {/* ── History ── */}
+      <Hideable id="calendars">
       <div>
         <button className="btn" style={{ width: '100%', justifyContent: 'center', marginBottom: showHistory ? 16 : 0 }} onClick={() => setShowHistory(h => !h)}>
           {showHistory ? '▲ Hide history' : '▼ Show history (calendar)'}
@@ -1162,6 +1163,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
           /></Hideable>
         )}
       </div>
+      </Hideable>
 
       {/* ── Milestone picker ── */}
       {milestonePicker !== null && goalsData && (

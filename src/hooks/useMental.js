@@ -120,9 +120,13 @@ export function useMental() {
     const withMorning = weekLogs.filter(w => w.log?.morning)
     const withEvening = weekLogs.filter(w => w.log?.evening)
 
-    const avgMood    = withMorning.length ? Math.round((withMorning.reduce((s, w) => s + (w.log.morning.mood || 0), 0) / withMorning.length) * 10) / 10 : null
-    const avgStress  = withEvening.length ? Math.round((withEvening.reduce((s, w) => s + (w.log.evening.stress || 0), 0) / withEvening.length) * 10) / 10 : null
-    const avgClarity = withEvening.length ? Math.round((withEvening.reduce((s, w) => s + (w.log.evening.clarity || 0), 0) / withEvening.length) * 10) / 10 : null
+    const avg = values => {
+      const v = values.filter(Boolean)
+      return v.length ? Math.round((v.reduce((x, y) => x + y, 0) / v.length) * 10) / 10 : null
+    }
+    const avgMood    = avg(withMorning.map(w => w.log.morning.mood))
+    const avgStress  = avg(withEvening.map(w => w.log.evening.stress))
+    const avgClarity = avg(withEvening.map(w => w.log.evening.clarity))
     const meditationDays = weekLogs.filter(w => w.log?.evening?.practices?.meditation).length
 
     const triggerCounts = {}

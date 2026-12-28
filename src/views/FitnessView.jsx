@@ -1228,6 +1228,7 @@ export default function FitnessView({ workouts, metrics, foodLogs, loading, logW
       /></Hideable>
 
       {/* History toggle */}
+      <Hideable id="calendars">
       <div style={{ marginTop: 28 }}>
         <button
           className="btn"
@@ -1243,6 +1244,7 @@ export default function FitnessView({ workouts, metrics, foodLogs, loading, logW
           </>
         )}
       </div>
+      </Hideable>
 
       {/* Modals */}
       {showWorkoutModal && (
