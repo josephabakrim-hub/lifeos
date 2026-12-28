@@ -19,7 +19,7 @@ import MentalView             from './views/MentalView'
 import SocialHome             from './views/SocialHome'
 import LearnHome              from './views/LearnHome'
 import GoalsView              from './views/GoalsView'
-import IdealJosephView        from './views/IdealJosephView'
+import IdealHome              from './views/IdealHome'
 import FocusView              from './views/FocusView'
 
 const TABS = [
@@ -295,10 +295,8 @@ export default function App() {
         {current === 'learn'   && <LearnHome   {...learnData} />}
         {current === 'goals'   && <GoalsView   {...goalsData} />}
         {current === 'ideal'   && (
-          <IdealJosephView
-            pillarScores={pillarScores}
-            lifeScore={lifeScore}
-            weeklyHistory={weeklyHistory}
+          <IdealHome
+            {...{ pillarScores, lifeScore, weeklyHistory, habitsData, weeklyData, fitnessData, mentalData, learnData }}
           />
         )}
       </main>

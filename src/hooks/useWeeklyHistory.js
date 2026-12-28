@@ -3,6 +3,7 @@ import { calcLifeScore } from '../lib/idealJoseph'
 import { getWeekStart } from '../lib/utils'
 import { isHabitScheduledOn } from './useHabits'
 import { learnScore } from './useLearn'
+import { mentalScore } from './useMental'
 
 /**
  * Derives weekly Life Score history from all pillar hooks.
@@ -91,32 +92,7 @@ export function useWeeklyHistory({ habitsData, weeklyData, fitnessData, mentalDa
           : Math.round(resScore * 0.35 + zone2Score * 0.35 + sleepScore * 0.3)
       }
 
-      // ── Mental — mirrors useMental.getWeekScore exactly ──────────────────────
-      // No fallback defaults (old code defaulted missing data to 3, inflating scores)
-      const weekMentalLogs = mentalData.logs.filter(l => l.date >= weekStart && l.date <= weekEnd)
-      let mentalScore = 0
-      if (weekMentalLogs.length > 0) {
-        const morningDone    = weekMentalLogs.filter(l => l.morning).length
-        const eveningDone    = weekMentalLogs.filter(l => l.evening).length
-        const meditationDays = weekMentalLogs.filter(l => l.evening?.practices?.meditation).length
-
-        const moodLogs    = weekMentalLogs.filter(l => l.morning?.mood)
-        const stressLogs  = weekMentalLogs.filter(l => l.evening?.stress)
-        const clarityLogs = weekMentalLogs.filter(l => l.evening?.clarity)
-
-        const avgMood    = moodLogs.length    ? moodLogs.reduce((s, l) => s + l.morning.mood, 0) / moodLogs.length       : 0
-        const avgStress  = stressLogs.length  ? stressLogs.reduce((s, l) => s + l.evening.stress, 0) / stressLogs.length : 0
-        const avgClarity = clarityLogs.length ? clarityLogs.reduce((s, l) => s + l.evening.clarity, 0) / clarityLogs.length : 0
-
-        mentalScore = Math.round(
-          ((morningDone / 7) * 100) * 0.20 +
-          ((eveningDone / 7) * 100) * 0.20 +
-          ((meditationDays / 7) * 100) * 0.15 +
-          (avgMood    ? (avgMood / 5) * 100                    : 0) * 0.20 +
-          (avgStress  ? (1 - ((avgStress - 1) / 4)) * 100      : 0) * 0.10 +
-          (avgClarity ? (avgClarity / 5) * 100                 : 0) * 0.15
-        )
-      }
+      const weekMentalScore = mentalScore(mentalData.logs, weekStart, weekEnd)
 
       // ── Social — mirrors useSocial.getWeekScore exactly ──────────────────────
       // Merges lastContacted on people records with contactedIds in the log
@@ -170,7 +146,7 @@ export function useWeeklyHistory({ habitsData, weeklyData, fitnessData, mentalDa
 
       const scores = {
         habits: habitsScore, weekly: weeklyScore, fitness: fitnessScore,
-        mental: mentalScore, social: socialScore, learning: learningScore, goals: goalsScore,
+        mental: weekMentalScore, social: socialScore, learning: learningScore, goals: goalsScore,
       }
 
       const lifeScore = calcLifeScore(scores)
