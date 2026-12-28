@@ -89,7 +89,7 @@ export default function SocialHome(api) {
   const [draft, setDraft] = useState({})
 
   if (loading) return <p style={{ color: 'var(--text3)' }}>Loading...</p>
-  if (classic) return <><button className="btn btn-sm" style={{ marginBottom: 12 }} onClick={() => setClassic(false)}>← New Social</button><SocialView {...api} /></>
+  if (classic) return <><SocialView {...api} /><button className="btn btn-sm" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 20 }} onClick={() => setClassic(false)}>← Back</button></>
 
   const active = people.filter(p => !p.archived)
   const week = active.filter(p => p.lastContacted >= getWeekStart()).length
@@ -159,7 +159,7 @@ export default function SocialHome(api) {
         <input value={log.doNext || ''} onChange={e => set({ doNext: e.target.value })} placeholder="One thing to do next week" aria-label="One thing to do next week" />
         <button className="btn btn-primary" disabled={!Object.keys(draft).length || !log.quality} onClick={async () => { await saveLog(draft); setDraft({}) }}>Save week</button>
       </div>
-      <button className="btn btn-sm" style={{ marginTop: 16 }} onClick={() => setClassic(true)}>Classic view and history</button>
+      <button className="btn btn-sm" style={{ position: 'fixed', right: 12, bottom: 12, fontSize: 11, opacity: 0.6, zIndex: 20 }} onClick={() => setClassic(true)}>Old view</button>
     </div>
   )
 }

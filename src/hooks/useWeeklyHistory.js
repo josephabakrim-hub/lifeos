@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { calcLifeScore } from '../lib/idealJoseph'
 import { getWeekStart } from '../lib/utils'
 import { isHabitScheduledOn } from './useHabits'
+import { learnScore } from './useLearn'
 
 /**
  * Derives weekly Life Score history from all pillar hooks.
@@ -147,37 +148,7 @@ export function useWeeklyHistory({ habitsData, weeklyData, fitnessData, mentalDa
             (socialLog.metNew ? 10 : 0)
           )
 
-      // ── Learning — mirrors useLearn.getWeekScore exactly ─────────────────────
-      // Adds the missing reviewScore component (30% weight) and correct weights
-      const weekLearnings = learnData.learnings.filter(l => l.date >= weekStart && l.date <= weekEnd)
-      const weekReviews   = learnData.learnings.flatMap(l =>
-        (l.reviewHistory || []).filter(r => r.date >= weekStart && r.date <= weekEnd)
-      )
-      let learningScore = 0
-      if (weekLearnings.length > 0 || weekReviews.length > 0) {
-        const hoursLogged = weekLearnings.reduce((acc, l) => acc + (l.duration || 0), 0)
-        const notesCount  = weekLearnings.filter(l => l.takeaways?.length > 0).length
-        const applied     = weekLearnings.filter(l => l.applied).length
-
-        const reviewsDone = weekReviews.length
-        const avgRecall   = reviewsDone > 0
-          ? weekReviews.reduce((s, r) => s + r.recallRating, 0) / reviewsDone
-          : 0
-
-        const hoursScore   = Math.min(100, (hoursLogged / 7) * 100)
-        const notesScore   = Math.min(100, (notesCount / 7) * 100)
-        const appliedScore = applied > 0 ? 100 : 0
-        const reviewScore  = reviewsDone === 0
-          ? 0
-          : Math.min(100, (reviewsDone / 3) * 100) * (avgRecall >= 3 ? 1 : 0.5)
-
-        learningScore = Math.round(
-          hoursScore   * 0.35 +
-          notesScore   * 0.20 +
-          appliedScore * 0.15 +
-          reviewScore  * 0.30
-        )
-      }
+      const learningScore = learnScore(learnData.learnings, weekStart, weekEnd)
 
       // ── Goals — uses current goal progress as best approximation for past weeks
       const goalsScore = i === 0 ? goalsData.getWeekScore() : (() => {

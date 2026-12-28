@@ -23,6 +23,18 @@ function addDays(dateStr, days) {
 
 const INITIAL_INTERVAL = 3
 
+// Time 50% (7h a week), notes 30%, applied 20%
+export function learnScore(learnings, from, to) {
+  const items = learnings.filter(l => l.type !== 'book_extract' && l.date >= from && l.date <= to)
+  const hours = items.reduce((s, l) => s + (l.duration || 0), 0)
+  const notes = items.filter(l => l.takeaways?.length > 0).length
+  return Math.round(
+    Math.min(100, (hours / 7) * 100) * 0.5 +
+    Math.min(100, (notes / 7) * 100) * 0.3 +
+    (items.some(l => l.applied) ? 20 : 0)
+  )
+}
+
 export function useLearn() {
   const [learnings, setLearnings] = useState([])
   const [loading, setLoading]     = useState(true)
@@ -203,75 +215,7 @@ export function useLearn() {
   }
 
   function getWeekScore() {
-    const weekStart = getWeekStart()
-    const today     = formatDate()
-    const weekItems = getWeekLearnings()
-
-    // Regular session reviews this week
-    const weekReviews = learnings.flatMap(l => {
-      if (l.type === 'book_extract') return []
-      return (l.reviewHistory || []).filter(r => r.date >= weekStart && r.date <= today)
-    })
-
-    // Book extract card reviews this week
-    const weekCardReviews = learnings.flatMap(l => {
-      if (l.type !== 'book_extract' || !l.cards) return []
-      return l.cards.flatMap(card =>
-        (card.reviewHistory || []).filter(r => r.date >= weekStart && r.date <= today)
-      )
-    })
-
-    const allWeekReviews = [...weekReviews, ...weekCardReviews]
-
-    // Regular sessions only for hours/notes scoring
-    const regularItems = weekItems.filter(l => l.type !== 'book_extract')
-    // Book extract entries added this week
-    const extractItems = weekItems.filter(l => l.type === 'book_extract')
-
-    if (!regularItems.length && !allWeekReviews.length && !extractItems.length) return 0
-
-    const hoursLogged = regularItems.reduce((acc, l) => acc + (l.duration || 0), 0)
-
-    // Extract hours only credit when you also did real learning sessions this week.
-    // Without that gate, simply adding a book extract inflates the score artificially.
-    const extractHours = regularItems.length > 0
-      ? extractItems.length * 1.5 * BOOK_EXTRACT_WEIGHT
-      : 0
-    const totalHours = hoursLogged + extractHours
-
-    const notesCount  = regularItems.filter(l => l.takeaways?.length > 0).length
-    const applied     = regularItems.filter(l => l.applied).length
-
-    const sessionReviewCount = weekReviews.length
-    const cardReviewCount    = weekCardReviews.length
-    const avgRecall = allWeekReviews.length > 0
-      ? allWeekReviews.reduce((s, r) => s + r.recallRating, 0) / allWeekReviews.length
-      : 0
-
-    // Session reviews: target 3/week → up to 20 pts of the 30pt review weight
-    const sessionReviewScore = sessionReviewCount === 0
-      ? 0
-      : Math.min(20, (sessionReviewCount / 3) * 20) * (avgRecall >= 3 ? 1 : 0.5)
-
-    // Card reviews: target 10/week (full book) → up to 10 pts of the 30pt review weight
-    // Capped so cards alone can never saturate the review component
-    const cardReviewScore = cardReviewCount === 0
-      ? 0
-      : Math.min(10, (cardReviewCount / 10) * 10) * (avgRecall >= 3 ? 1 : 0.5)
-
-    // Combined review score out of 100 (will be weighted at 0.30 below)
-    const reviewScore = Math.min(100, (sessionReviewScore + cardReviewScore) / 0.30)
-
-    const hoursScore   = Math.min(100, (totalHours / 7) * 100)
-    const notesScore   = Math.min(100, (notesCount / 7) * 100)
-    const appliedScore = applied > 0 ? 100 : 0
-
-    return Math.round(
-      hoursScore   * 0.35 +
-      notesScore   * 0.20 +
-      appliedScore * 0.15 +
-      reviewScore  * 0.30
-    )
+    return learnScore(learnings, getWeekStart(), formatDate())
   }
 
   // Accurate weekly review count — includes both session reviews and card reviews
