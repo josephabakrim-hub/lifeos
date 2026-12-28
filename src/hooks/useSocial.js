@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import {
   collection, addDoc, updateDoc, deleteDoc,
-  doc, onSnapshot, query, orderBy
+  doc, onSnapshot, query, orderBy, arrayUnion
 } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { formatDate } from '../lib/utils'
@@ -62,6 +62,7 @@ export function useSocial() {
   async function markContacted(id) {
     await updateDoc(doc(db, 'lo_social_people', id), {
       lastContacted: formatDate(),
+      contacts: arrayUnion(formatDate()), // history, so frequency can be counted
       updatedAt: new Date().toISOString(),
     })
   }

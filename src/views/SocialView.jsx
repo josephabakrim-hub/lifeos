@@ -11,7 +11,7 @@ import { formatDate } from '../lib/utils'
 // Inner Circle (5) → Close Friends (15) → Good Friends (50) → Acquaintances (150)
 // + Family (biological/chosen) + Professional + Growing/New
 
-const CATEGORIES = [
+export const CATEGORIES = [
   {
     id:    'family',
     label: 'Family',
@@ -68,7 +68,7 @@ const CAT_BY_ID    = Object.fromEntries(CATEGORIES.map(c => [c.id, c]))
 const CAT_ICONS    = Object.fromEntries(CATEGORIES.map(c => [c.id, c.icon]))
 const CAT_COLORS   = Object.fromEntries(CATEGORIES.map(c => [c.id, c.color]))
 
-function getCatInfo(catId) {
+export function getCatInfo(catId) {
   // Handle legacy label-based ids gracefully
   return CAT_BY_ID[catId] || CATEGORIES.find(c => c.label === catId) || { id: catId, label: catId, icon: '👤', color: '#9898b0', desc: '' }
 }

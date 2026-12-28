@@ -16,7 +16,7 @@ import HabitsView             from './views/HabitsView'
 import WeeklyView             from './views/WeeklyView'
 import FitnessView            from './views/FitnessView'
 import MentalView             from './views/MentalView'
-import SocialView             from './views/SocialView'
+import SocialHome             from './views/SocialHome'
 import LearnView              from './views/LearnView'
 import GoalsView              from './views/GoalsView'
 import IdealJosephView        from './views/IdealJosephView'
@@ -291,7 +291,7 @@ export default function App() {
         {current === 'weekly'  && <WeeklyView  {...weeklyData} goalsData={goalsData} />}
         {current === 'fitness' && <FitnessView {...fitnessData} />}
         {current === 'mental'  && <MentalView  {...mentalData} />}
-        {current === 'social'  && <SocialView  {...socialData} />}
+        {current === 'social'  && <SocialHome  {...socialData} />}
         {current === 'learn'   && <LearnView   {...learnData} />}
         {current === 'goals'   && <GoalsView   {...goalsData} />}
         {current === 'ideal'   && (
