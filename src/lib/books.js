@@ -9,3 +9,15 @@ export const SHELF = {
   'Strategy and leadership': [['Extreme Ownership', 'Jocko Willink & Leif Babin', 'Take full responsibility'], ['The Art of War', 'Sun Tzu', 'Win before you fight', 1], ['Good Strategy Bad Strategy', 'Richard Rumelt', 'Diagnose before acting'], ['Autobiography of Benjamin Franklin', 'Benjamin Franklin', 'Self-improvement by practice']],
   'World and human nature': [['The Demon-Haunted World', 'Carl Sagan', 'Spot bad claims'], ['The Lessons of History', 'Will & Ariel Durant', 'Patterns that repeat'], ['Factfulness', 'Hans Rosling', 'See the world accurately'], ['The Righteous Mind', 'Jonathan Haidt', 'Why people disagree'], ['Behave', 'Robert Sapolsky', 'What drives behaviour', 1], ['The Selfish Gene', 'Richard Dawkins', 'Evolution’s logic', 1], ['Why Nations Fail', 'Acemoglu & Robinson', 'Institutions shape wealth', 1]],
 }
+
+// Off the main 50 until swapped in
+export const RESERVE = {
+  'Performance and habits': [['Psycho-Cybernetics', 'Maxwell Maltz', 'Your self-image sets your limits'], ['The 7 Habits of Highly Effective People', 'Stephen Covey', 'Principles for a whole life'], ['Mindset', 'Carol Dweck', 'Abilities can grow'], ['Mastery', 'Robert Greene', 'The long apprenticeship'], ['Getting Things Done', 'David Allen', 'Empty your head into a system']],
+  'Mind and meaning': [['The Obstacle Is the Way', 'Ryan Holiday', 'Turn difficulty into progress'], ['The Courage to Be Disliked', 'Kishimi & Koga', 'Stop living for approval'], ['Feeling Good', 'David Burns', 'Test distorted thoughts']],
+  'Health and energy': [['Spark', 'John Ratey', 'Exercise builds the brain'], ['Dopamine Nation', 'Anna Lembke', 'Reset compulsive habits']],
+  'People and love': [['Crucial Conversations', 'Patterson et al.', 'Handle hard talks'], ['Emotional Intelligence', 'Daniel Goleman', 'Read and manage emotions']],
+  'Money and business': [['The Richest Man in Babylon', 'George Clason', 'Pay yourself first'], ['The Millionaire Next Door', 'Stanley & Danko', 'Wealth is what you keep'], ['Shoe Dog', 'Phil Knight', 'What building a company takes']],
+  'Trading and decisions': [['Fooled by Randomness', 'Nassim Taleb', 'Separate luck from skill'], ['The Mental Game of Trading', 'Jared Tendler', 'Fix tilt, fear and overconfidence'], ['Superforecasting', 'Tetlock & Gardner', 'Think in probabilities and update']],
+  'Strategy and leadership': [['Long Walk to Freedom', 'Nelson Mandela', 'Endurance with purpose']],
+  'World and human nature': [['The Good Life', 'Waldinger & Schulz', 'Relationships make a good life']],
+}

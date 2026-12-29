@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { formatDate } from '../lib/utils'
 import { doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
-import { SHELF } from '../lib/books'
+import { SHELF, RESERVE } from '../lib/books'
 import LearnView from './LearnView'
 
-const ALL = Object.values(SHELF).flat()
-// Suggestions take one book from each category in turn, so no domain runs for months
-const QUEUE = ALL.map((_, i) => Object.values(SHELF).map(c => c[i])).flat().filter(Boolean)
+// Every book under its category, main shelf and reserve together
+const LIBRARY = Object.keys(SHELF).map(theme => [theme, [...SHELF[theme], ...(RESERVE[theme] || [])]])
+const ALL = LIBRARY.flatMap(([, books]) => books)
+const DEFAULT_RESERVE = Object.values(RESERVE).flat().map(b => b[0])
 const GOAL = 27
 const isDone = v => !!v?.startsWith('done')
 const START = '2026-12-28'
@@ -19,6 +20,7 @@ export default function LearnHome(api) {
   const [status, setStatus] = useState({})
   const [classic, setClassic] = useState(false)
   const [picked, setPicked] = useState('')
+  const [swap, setSwap] = useState(null)
   const [minutes, setMinutes] = useState(30)
   const [note, setNote] = useState('')
   const [applied, setApplied] = useState(false)
@@ -29,13 +31,17 @@ export default function LearnHome(api) {
   if (loading) return <p style={{ color: 'var(--text3)' }}>Loading...</p>
   if (classic) return <><LearnView {...api} /><button className="btn btn-sm" style={{ ...corner, opacity: 1 }} onClick={() => setClassic(false)}>← Back</button></>
 
+  const reserve = status._reserve || DEFAULT_RESERVE
+  const shelf = LIBRARY.map(([theme, books]) => [theme, books.filter(b => !reserve.includes(b[0]))])
+  // Suggestions take one book from each category in turn
+  const queue = ALL.map((_, i) => shelf.map(([, books]) => books[i])).flat().filter(Boolean)
   const reading = ALL.filter(b => status[b[0]] === 'reading')
   const book = reading.find(b => b[0] === picked) || reading[0]
   const finished = ALL.filter(b => isDone(status[b[0]])).length
   const thisYear = ALL.filter(b => status[b[0]]?.startsWith('done:2027')).length
   const expected = Math.floor(Math.max(0, (new Date() - new Date(2027, 0, 1)) / 86400000 / 365) * GOAL)
   const pace = expected === 0 ? '' : thisYear >= expected ? ' · on pace' : ` · ${expected - thisYear} behind`
-  const next = !book && QUEUE.find(b => !status[b[0]])
+  const next = !book && queue.find(b => !status[b[0]])
   const last = book && learnings.find(l => l.date >= START && l.title === book[0] && l.takeaways?.length)
 
   const save = async () => {
@@ -77,24 +83,41 @@ export default function LearnHome(api) {
         </div>
       )}
 
-      {Object.entries(SHELF).map(([theme, books]) => (
+      {shelf.map(([theme, books]) => (
         <details key={theme} style={{ borderBottom: '1px solid var(--border)' }}>
           <summary style={{ cursor: 'pointer', padding: '12px 0', fontWeight: 600 }}>
             {theme} <span style={small}>{books.filter(b => isDone(status[b[0]])).length}/{books.length}</span>
           </summary>
-          {books.map(([title, author, why, starter]) => (
-            <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0 8px 14px' }}>
-              <div style={{ flex: 1 }}>
-                <div>{title}{starter ? <span title="Shortlisted" style={{ color: 'var(--accent2)', marginLeft: 6 }}>★</span> : null}</div>
-                <div style={small}>{author}. {why}.</div>
+          {books.map(([title, author, why, star]) => (
+            <Fragment key={title}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0 8px 14px' }}>
+                <div style={{ flex: 1 }}>
+                  <div>{title}{star ? <span title="Shortlisted" style={{ color: 'var(--accent2)', marginLeft: 6 }}>★</span> : null}</div>
+                  <div style={small}>{author}. {why}.</div>
+                </div>
+                {!status[title] && <button className="btn btn-sm" onClick={() => setSwap(swap === title ? null : title)} aria-label={`Swap ${title}`} aria-expanded={swap === title}>⇄</button>}
+                <button className="btn btn-sm" onClick={() => mark(title, !status[title] ? 'reading' : status[title] === 'reading' ? `done:${formatDate()}` : '')}>
+                  {!status[title] ? 'Start' : status[title] === 'reading' ? 'Finish' : '✓ Done'}
+                </button>
               </div>
-              <button className="btn btn-sm" onClick={() => mark(title, !status[title] ? 'reading' : status[title] === 'reading' ? `done:${formatDate()}` : '')}>
-                {!status[title] ? 'Start' : status[title] === 'reading' ? 'Finish' : '✓ Done'}
-              </button>
-            </div>
+              {swap === title && (
+                <div className="card" style={{ margin: '0 0 8px 14px', padding: 12 }}>
+                  <div style={small}>Swap with a Reserve book:</div>
+                  {[...LIBRARY].sort((a, b) => (b[0] === theme) - (a[0] === theme)).flatMap(([, all]) => all.filter(b => reserve.includes(b[0]))).map(b => (
+                    <button key={b[0]} className="btn btn-sm" style={{ margin: '6px 6px 0 0' }} onClick={() => { mark('_reserve', [...reserve.filter(t => t !== b[0]), title]); setSwap(null) }}>{b[0]}</button>
+                  ))}
+                </div>
+              )}
+            </Fragment>
           ))}
         </details>
       ))}
+      <details style={{ marginTop: 16, opacity: 0.8 }}>
+        <summary style={{ cursor: 'pointer', padding: '8px 0' }}>Reserve ({reserve.length})</summary>
+        {ALL.filter(b => reserve.includes(b[0])).map(([title, author, why]) => (
+          <div key={title} style={{ padding: '6px 0 6px 14px' }}>{title}<div style={small}>{author}. {why}.</div></div>
+        ))}
+      </details>
 
       <button className="btn btn-sm" style={corner} onClick={() => setClassic(true)}>Old data</button>
     </div>
