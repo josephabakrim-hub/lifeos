@@ -3,14 +3,13 @@ import { collection, addDoc, updateDoc, deleteDoc, deleteField, doc, onSnapshot,
 import { db } from '../lib/firebase'
 import { formatDate, getWeekStart } from '../lib/utils'
 
-// Scores what you did, not how you felt
+// Priming 40%, evening proof 30%, keeping your process 30%
 export function mentalScore(logs, from, to) {
   const week = logs.filter(l => l.date >= from && l.date <= to)
-  return Math.round(
-    (week.filter(l => l.morning).length / 7) * 35 +
-    (week.filter(l => l.evening).length / 7) * 35 +
-    (week.filter(l => l.evening?.practices?.meditation).length / 7) * 30
-  )
+  const primed = week.filter(l => l.morning?.primed).length
+  const proofs = week.filter(l => l.evening?.hit).length
+  const kept = week.reduce((s, l) => s + (l.evening?.hit === 'yes' ? 1 : l.evening?.hit === 'partly' ? 0.5 : 0), 0)
+  return Math.round(((primed * 40 + proofs * 30 + kept * 30) / 7))
 }
 
 export function useMental() {

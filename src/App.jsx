@@ -15,7 +15,7 @@ import DashboardView          from './views/DashboardView'
 import HabitsView             from './views/HabitsView'
 import WeeklyView             from './views/WeeklyView'
 import FitnessView            from './views/FitnessView'
-import MentalView             from './views/MentalView'
+import MindsetHome            from './views/MindsetHome'
 import SocialHome             from './views/SocialHome'
 import LearnHome              from './views/LearnHome'
 import GoalsView              from './views/GoalsView'
@@ -27,7 +27,7 @@ const TABS = [
   { id: 'weekly',    label: 'Weekly',       icon: '📅' },
   { id: 'habits',    label: 'Habits',       icon: '🧠' },
   { id: 'fitness',   label: 'Fitness',      icon: '💪' },
-  { id: 'mental',    label: 'Mental',       icon: '🧘' },
+  { id: 'mental',    label: 'Mindset',       icon: '🧘' },
   { id: 'social',    label: 'Social',       icon: '❤️' },
   { id: 'learn',     label: 'Learn',        icon: '📚' },
   { id: 'goals',     label: 'Goals',        icon: '🎯' },
@@ -268,7 +268,7 @@ export default function App() {
         {current === 'habits'  && <HabitsView  {...habitsData} />}
         {current === 'weekly'  && <WeeklyView  {...weeklyData} goalsData={goalsData} />}
         {current === 'fitness' && <FitnessView {...fitnessData} />}
-        {current === 'mental'  && <MentalView  {...mentalData} />}
+        {current === 'mental'  && <MindsetHome {...mentalData} />}
         {current === 'social'  && <SocialHome  {...socialData} />}
         {current === 'learn'   && <LearnHome   {...learnData} />}
         {current === 'goals'   && <GoalsView   {...goalsData} />}

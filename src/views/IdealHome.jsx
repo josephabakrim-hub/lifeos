@@ -13,7 +13,7 @@ const ROWS = [
   ['cardio', 'Cardio', 'min', 60, 150, 180],
   ['sleep', 'Sleep per night', 'h', 6.5, 7, 7.5],
   ['reading', 'Reading', 'h', 1, 3, 6],
-  ['meditation', 'Meditation', 'days', 2, 4, 6],
+  ['priming', 'Morning priming', 'days', 2, 4, 6],
 ]
 
 const addDays = (date, n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return formatDate(d) }
@@ -42,7 +42,7 @@ function measure(from, { habitsData, weeklyData, fitnessData, mentalData, learnD
     cardio: Math.round(workouts.reduce((s, w) => s + (w.duration || 0) * (['zone2', 'hiit', 'jogging'].includes(w.type) ? 1 : w.type === 'walk' ? 0.5 : 0), 0)),
     sleep: sleeps.length ? round(sleeps.reduce((a, b) => a + b, 0) / sleeps.length) : 0,
     reading: round(learnData.learnings.filter(l => inWeek(l) && l.type !== 'book_extract').reduce((s, l) => s + (l.duration || 0), 0)),
-    meditation: mentalData.logs.filter(l => inWeek(l) && l.evening?.practices?.meditation).length,
+    priming: mentalData.logs.filter(l => inWeek(l) && l.morning?.primed).length,
   }
 }
 

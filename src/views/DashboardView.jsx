@@ -8,7 +8,7 @@ const PILLAR_META = [
   { key: 'weekly',   label: 'Weekly',   icon: '📅', tab: 'weekly',  pillar: 'weekly'   },
   { key: 'habits',   label: 'Habits',   icon: '🧠', tab: 'habits',  pillar: 'habits'   },
   { key: 'fitness',  label: 'Fitness',  icon: '💪', tab: 'fitness', pillar: 'fitness'  },
-  { key: 'mental',   label: 'Mental',   icon: '🧘', tab: 'mental',  pillar: 'mental'   },
+  { key: 'mental',   label: 'Mindset',   icon: '🧘', tab: 'mental',  pillar: 'mental'   },
   { key: 'social',   label: 'Social',   icon: '❤️', tab: 'social',  pillar: 'social'   },
   { key: 'learning', label: 'Learning', icon: '📚', tab: 'learn',   pillar: 'learning' },
   { key: 'goals',    label: 'Goals',    icon: '🎯', tab: 'goals',   pillar: 'goals'    },
