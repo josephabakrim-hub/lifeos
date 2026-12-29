@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root[data-theme='bloom'] {
+  color-scheme: light;
+  --bg: #f6f5ff; --bg2: #ffffff; --bg3: #f1effd; --bg4: #e6e3fa;
+  --border: #e3e0f5; --border2: #cbc6ea;
+  --text: #211c45; --text2: #4d4875; --text3: #716c96;
+  --accent: #5b45e0; --accent2: #4a34c9; --accent-glow: rgba(91,69,224,.12);
+  --green: #12804a; --blue: #2563eb; --amber: #b85c00; --red: #d12f4a;
+  --radius: 22px; --radius-sm: 14px; --radius-lg: 28px;
+  --font-display: 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+[data-theme='bloom'] body, [data-theme='bloom'] #root { background: linear-gradient(160deg, #f6f5ff 0%, #fff3f7 55%, #effaff 100%) fixed; }
+[data-theme='bloom'] .card, [data-theme='bloom'] .modal { border: 2px solid var(--border); box-shadow: 0 5px 0 var(--border); }
+[data-theme='bloom'] .card-title { text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 800; color: var(--text); }
+[data-theme='bloom'] .header { background: transparent; border: 0; }
+[data-theme='bloom'] .header-logo, [data-theme='bloom'] .header-logo span { background: none !important; -webkit-text-fill-color: var(--accent) !important; }
+[data-theme='bloom'] .btn { border-width: 2px; border-radius: 14px; font-weight: 800; box-shadow: 0 3px 0 var(--border2); }
+[data-theme='bloom'] .btn:active { transform: translateY(3px); box-shadow: none; }
+[data-theme='bloom'] .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 3px 0 #38279c; }
+[data-theme='bloom'] .progress-bar { height: 10px; border-radius: 6px; }
+
+/* Floating dock at the bottom on every screen size */
+[data-theme='bloom'] .tabs-bar { order: 3; align-self: center; max-width: calc(100% - 16px); height: auto; justify-content: safe center; gap: 2px; padding: 8px; margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--bg2); border: 2px solid var(--border); border-radius: 26px; box-shadow: 0 8px 24px rgba(33,28,69,.14); }
+[data-theme='bloom'] .tab-btn { flex-direction: column; gap: 0; padding: 6px 12px; border-radius: 18px; font-size: 11px; font-weight: 800; }
+[data-theme='bloom'] .tab-icon { font-size: 20px; }
+[data-theme='bloom'] .tab-btn.active, [data-theme='bloom'] .tab-btn.ideal-tab.active { background: var(--accent); color: #fff; border: 0; }
+[data-theme='bloom'] .content > * { max-width: 1040px; margin-left: auto; margin-right: auto; }
+@media (prefers-reduced-motion: reduce) { [data-theme='bloom'] .btn:active { transform: none; } }

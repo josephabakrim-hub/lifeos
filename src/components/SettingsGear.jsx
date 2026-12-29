@@ -13,7 +13,7 @@ export default function SettingsGear() {
             <div className="modal-title">Settings</div>
             <div className="card-title" style={{ marginBottom: 8 }}>Theme</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
-              {[['original', 'Original (dark)'], ['modern', 'Modern (light)'], ['gold', 'Gold (navy)']].map(([id, label]) => (
+              {[['original', 'Original (dark)'], ['modern', 'Modern (light)'], ['gold', 'Gold (navy)'], ['bloom', 'Bloom (colourful)']].map(([id, label]) => (
                 <button key={id} className={`btn ${theme === id ? 'btn-primary' : ''}`} aria-pressed={theme === id} onClick={() => setTheme(id)}>{label}</button>
               ))}
             </div>

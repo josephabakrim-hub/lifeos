@@ -3,6 +3,7 @@ import { doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { db } from './firebase'
 import '../styles/modern.css'
 import '../styles/gold.css'
+import '../styles/bloom.css'
 
 export const GROUPS = {
   Sections: [['weekly', 'Weekly'], ['habits', 'Habits'], ['fitness', 'Fitness'], ['mental', 'Mental'], ['social', 'Social'], ['learning', 'Learning'], ['goals', 'Goals'], ['ideal', 'Ideal Joseph']],
