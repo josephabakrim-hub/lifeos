@@ -4,6 +4,7 @@ import { db } from './firebase'
 import '../styles/modern.css'
 import '../styles/gold.css'
 import '../styles/bloom.css'
+import '../styles/modes.css'
 
 export const GROUPS = {
   Sections: [['weekly', 'Weekly'], ['habits', 'Habits'], ['fitness', 'Fitness'], ['mental', 'Mental'], ['social', 'Social'], ['learning', 'Learning'], ['goals', 'Goals'], ['ideal', 'Ideal Joseph']],
@@ -22,6 +23,9 @@ const MENTAL_CUTS = ['mn_morningExtras', 'mn_eveningExtras', 'mn_practices', 'mn
 
 const GOAL_CUTS = ['gl_onething', 'gl_weekly', 'gl_extras']
 
+// The look each theme has until light or dark is chosen
+const NATIVE = { original: 'dark', modern: 'light', gold: 'dark', bloom: 'light' }
+
 const Ctx = createContext({ show: () => true, toggle: () => {} })
 export const useVisibility = () => useContext(Ctx)
 
@@ -31,11 +35,18 @@ export function VisibilityProvider({ children }) {
   useEffect(() => onSnapshot(doc(db, 'lo_settings', 'ui'), snap => {
     const d = snap.data()
     setThemeState(d?.theme || 'original')
+    setSavedMode(d?.mode || null)
     // Settings saved before the lean layout keep their choices and gain the new cuts
     setHidden([...new Set([...(d?.hidden || []), ...(d?.lean ? [] : LEAN), ...(d?.v >= 2 ? [] : WEEK_CUTS), ...(d?.v >= 3 ? [] : MENTAL_CUTS), ...(d?.v >= 4 ? [] : GOAL_CUTS)])])
   }), [])
   const [theme, setThemeState] = useState('original')
-  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  const [savedMode, setSavedMode] = useState(null)
+  const mode = savedMode || NATIVE[theme] || 'dark'
+  useEffect(() => { Object.assign(document.documentElement.dataset, { theme, mode }) }, [theme, mode])
+  const setMode = value => {
+    setSavedMode(value)
+    setDoc(doc(db, 'lo_settings', 'ui'), { mode: value }, { merge: true })
+  }
   const setTheme = value => {
     setThemeState(value)
     setDoc(doc(db, 'lo_settings', 'ui'), { theme: value }, { merge: true })
@@ -46,7 +57,7 @@ export function VisibilityProvider({ children }) {
     setHidden(next)
     setDoc(doc(db, 'lo_settings', 'ui'), { hidden: next, lean: true, v: 4 }, { merge: true })
   }
-  return <Ctx.Provider value={{ show, toggle, theme, setTheme }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ show, toggle, theme, setTheme, mode, setMode }}>{children}</Ctx.Provider>
 }
 
 export function Hideable({ id, children }) {

@@ -20,7 +20,7 @@ import SocialHome             from './views/SocialHome'
 import LearnHome              from './views/LearnHome'
 import GoalsView              from './views/GoalsView'
 import IdealHome              from './views/IdealHome'
-import FocusView              from './views/FocusView'
+import ModeToggle             from './components/ModeToggle'
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard',   icon: '⚡' },
@@ -144,12 +144,6 @@ function JourneyBanner({ onBegin }) {
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
   const [exploring, setExploring] = useState(false)
-  // Full app is the default; Focus mode opens from the header or a #focus bookmark
-  const [focus, setFocus] = useState(() => window.location.hash === '#focus')
-  const toggleFocus = on => {
-    setFocus(on)
-    window.history.replaceState(null, '', on ? '#focus' : window.location.pathname)
-  }
 
   const { show } = useVisibility()
   const tabs = TABS.filter(t => t.id === 'dashboard' || show(t.id === 'learn' ? 'learning' : t.id))
@@ -201,22 +195,6 @@ export default function App() {
 
   const dayNum = journey.journeyStarted ? journey.dayNumber() : null
 
-  if (focus) {
-    return (
-      <FocusView
-        lifeScore={lifeScore}
-        habitsData={habitsData}
-        weeklyData={weeklyData}
-        fitnessData={fitnessData}
-        mentalData={mentalData}
-        socialData={socialData}
-        goalsData={goalsData}
-        onExit={() => toggleFocus(false)}
-        onOpen={tab => { setActiveTab(tab); toggleFocus(false) }}
-      />
-    )
-  }
-
   return (
     <div className="app">
       {/* Header */}
@@ -241,7 +219,7 @@ export default function App() {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button className="btn btn-sm" onClick={() => toggleFocus(true)}>Focus mode</button>
+          <ModeToggle />
           <SettingsGear />
           <span style={{ fontSize: 12, color: 'var(--text3)' }}>Life Score</span>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, fontWeight: 800, background: 'linear-gradient(135deg, #9f91ff, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>

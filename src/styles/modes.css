@@ -1,0 +1,43 @@
+/* The second version of each theme. Its native version lives in that theme's own file. */
+:root[data-theme='original'][data-mode='light'] {
+  color-scheme: light;
+  --bg: #f7f7fb; --bg2: #ffffff; --bg3: #f0f0f6; --bg4: #e4e4ee;
+  --border: #e0e0ea; --border2: #c8c8d8;
+  --text: #16161f; --text2: #4a4a60; --text3: #6b6b82;
+  --accent: #6450e8; --accent2: #4f3bd0; --accent-glow: rgba(100,80,232,.12);
+  --green: #15803d; --blue: #1d4ed8; --amber: #b45309; --red: #b91c1c;
+  --shadow: 0 4px 24px rgba(22,22,31,.10);
+}
+[data-theme='original'][data-mode='light'] .tab-btn.ideal-tab.active { color: #8a5a00; }
+
+:root[data-theme='modern'][data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #0e1518; --bg2: #162125; --bg3: #1d2a2f; --bg4: #27373d;
+  --border: #2a3a40; --border2: #3d5259;
+  --text: #edf4f5; --text2: #b3c3c8; --text3: #879aa0;
+  --accent: #0f766e; --accent2: #5eead4; --accent-glow: rgba(94,234,212,.13);
+  --green: #4ade80; --blue: #60a5fa; --amber: #fbbf24; --red: #f87171;
+  --shadow: 0 8px 28px rgba(0,0,0,.35);
+}
+
+:root[data-theme='gold'][data-mode='light'] {
+  color-scheme: light;
+  --bg: #f3f5f9; --bg2: #ffffff; --bg3: #edf0f6; --bg4: #dfe4ee;
+  --border: #d6dce8; --border2: #bbc5d8;
+  --text: #0d1b2a; --text2: #3f5168; --text3: #627289;
+  --accent: #8a6410; --accent2: #735208; --accent-glow: rgba(138,100,16,.12);
+  --green: #15803d; --blue: #1d4ed8; --amber: #a84f06; --red: #b91c1c;
+}
+[data-theme='gold'][data-mode='light'] .card { box-shadow: 0 8px 24px rgba(13,27,42,.09); }
+[data-theme='gold'][data-mode='light'] .btn-primary, [data-theme='gold'][data-mode='light'] .fx-save { color: #fff; }
+[data-theme='gold'][data-mode='light'] .header > div:first-child > div:first-child { color: #fff !important; }
+
+:root[data-theme='bloom'][data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #15122a; --bg2: #201c3b; --bg3: #29244a; --bg4: #352f5e;
+  --border: #38325f; --border2: #4d4580;
+  --text: #f4f2ff; --text2: #c3bde6; --text3: #968fc0;
+  --accent: #6f59f0; --accent2: #b9adff; --accent-glow: rgba(139,120,255,.18);
+  --green: #4ade80; --blue: #7ab0ff; --amber: #fbbf5c; --red: #ff7d92;
+}
+[data-theme='bloom'][data-mode='dark'] body, [data-theme='bloom'][data-mode='dark'] #root { background: linear-gradient(160deg, #15122a 0%, #22132b 55%, #101c30 100%) fixed; }
