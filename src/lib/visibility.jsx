@@ -7,7 +7,7 @@ import '../styles/bloom.css'
 import '../styles/modes.css'
 
 export const GROUPS = {
-  Sections: [['weekly', 'Weekly'], ['habits', 'Habits'], ['fitness', 'Fitness'], ['mental', 'Mindset'], ['social', 'Social'], ['learning', 'Learning'], ['goals', 'Goals'], ['ideal', 'Ideal Joseph']],
+  Sections: [['weekly', 'Weekly'], ['habits', 'Habits'], ['fitness', 'Fitness'], ['mental', 'Mindset'], ['social', 'Social'], ['learning', 'Learning'], ['goals', 'Goals'], ['vision', 'Vision'], ['ideal', 'Ideal Joseph']],
   'Extra blocks': [['banners', 'Reminder banners'], ['snapshot', 'Dashboard: today snapshot'], ['checklist', 'Dashboard: daily checklist'], ['activeGoals', 'Dashboard: active goals'], ['calendars', 'Calendars'], ['food', 'Food and nutrition']],
   'Weekly page': [['wk_urgency', 'Mid-week urgency panel'], ['wk_score', 'Execution score card and tips'], ['wk_allQuestions', 'All 7 reflection questions']],
   'Goals page': [['gl_onething', 'ONE Thing button and log'], ['gl_weekly', 'Weekly commit'], ['gl_extras', 'Stats strip, category filter, timeline']],

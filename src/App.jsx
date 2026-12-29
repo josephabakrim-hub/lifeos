@@ -18,6 +18,7 @@ import FitnessView            from './views/FitnessView'
 import MindsetHome            from './views/MindsetHome'
 import SocialHome             from './views/SocialHome'
 import LearnHome              from './views/LearnHome'
+import VisionHome             from './views/VisionHome'
 import GoalsView              from './views/GoalsView'
 import IdealHome              from './views/IdealHome'
 import ModeToggle             from './components/ModeToggle'
@@ -31,6 +32,7 @@ const TABS = [
   { id: 'social',    label: 'Social',       icon: '❤️' },
   { id: 'learn',     label: 'Learn',        icon: '📚' },
   { id: 'goals',     label: 'Goals',        icon: '🎯' },
+  { id: 'vision',    label: 'Vision',       icon: '✨' },
   { id: 'ideal',     label: 'Ideal Joseph', icon: '👤', special: true },
 ]
 
@@ -272,6 +274,7 @@ export default function App() {
         {current === 'social'  && <SocialHome  {...socialData} />}
         {current === 'learn'   && <LearnHome   {...learnData} />}
         {current === 'goals'   && <GoalsView   {...goalsData} />}
+        {current === 'vision'  && <VisionHome />}
         {current === 'ideal'   && (
           <IdealHome
             {...{ pillarScores, lifeScore, weeklyHistory, habitsData, weeklyData, fitnessData, mentalData, learnData }}
