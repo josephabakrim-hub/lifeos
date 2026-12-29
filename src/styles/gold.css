@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Figtree:wght@400;500;600;700&display=swap');
+
+:root[data-theme='gold'] {
+  color-scheme: dark;
+  --bg: #0d1b2a; --bg2: #132438; --bg3: #192d45; --bg4: #233a55;
+  --border: #2a4160; --border2: #3b577a;
+  --text: #f4efe2; --text2: #b9c4d3; --text3: #8a9ab0;
+  --accent: #d4a94a; --accent2: #edc975; --accent-glow: rgba(212,169,74,.14);
+  --green: #5ccf8f; --blue: #6fb1ff; --amber: #f0a84b; --red: #ff7a6e;
+  --radius: 6px; --radius-sm: 4px; --radius-lg: 10px;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Figtree', system-ui, sans-serif;
+}
+[data-theme='gold'] .card { border-top: 2px solid var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+[data-theme='gold'] .card-title { text-transform: none; letter-spacing: 0; font-size: 17px; color: var(--accent2); }
+[data-theme='gold'] .section-title, [data-theme='gold'] .modal-title { font-size: 22px; }
+[data-theme='gold'] .header-logo, [data-theme='gold'] .header-logo span { background: none !important; -webkit-text-fill-color: var(--accent2) !important; }
+[data-theme='gold'] .header > div:first-child > div:first-child { background: var(--accent) !important; color: #0d1b2a !important; box-shadow: none !important; }
+[data-theme='gold'] .btn-primary, [data-theme='gold'] .fx-save { background: var(--accent); border-color: var(--accent); color: #0d1b2a; }
+
+/* Centred navigation with a gold underline */
+[data-theme='gold'] .tabs-bar { justify-content: safe center; gap: 0; }
+[data-theme='gold'] .tab-btn { height: 100%; border: 0; border-radius: 0; border-bottom: 3px solid transparent; }
+[data-theme='gold'] .tab-btn.active, [data-theme='gold'] .tab-btn.ideal-tab.active { background: none; color: var(--accent2); border: 0; border-bottom: 3px solid var(--accent); }
+[data-theme='gold'] .tab-icon { display: none; }
+[data-theme='gold'] .content > * { max-width: 1040px; margin-left: auto; margin-right: auto; }

@@ -12,8 +12,8 @@ export default function SettingsGear() {
           <div className="modal" onClick={e => e.stopPropagation()} style={{ color: 'var(--text)' }}>
             <div className="modal-title">Settings</div>
             <div className="card-title" style={{ marginBottom: 8 }}>Theme</div>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-              {[['original', 'Original (dark)'], ['modern', 'Modern (light)']].map(([id, label]) => (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+              {[['original', 'Original (dark)'], ['modern', 'Modern (light)'], ['gold', 'Gold (navy)']].map(([id, label]) => (
                 <button key={id} className={`btn ${theme === id ? 'btn-primary' : ''}`} aria-pressed={theme === id} onClick={() => setTheme(id)}>{label}</button>
               ))}
             </div>
