@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
+import { formatDate } from '../lib/utils'
 import { doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { SHELF } from '../lib/books'
 import LearnView from './LearnView'
 
 const ALL = Object.values(SHELF).flat()
+// Suggestions take one book from each category in turn, so no domain runs for months
+const QUEUE = ALL.map((_, i) => Object.values(SHELF).map(c => c[i])).flat().filter(Boolean)
+const GOAL = 27
+const isDone = v => !!v?.startsWith('done')
 const START = '2026-12-28'
 const corner = { position: 'fixed', right: 12, bottom: 12, fontSize: 11, opacity: 0.6, zIndex: 20 }
 const small = { fontSize: 12, color: 'var(--text2)' }
@@ -25,8 +30,12 @@ export default function LearnHome(api) {
   if (classic) return <><LearnView {...api} /><button className="btn btn-sm" style={{ ...corner, opacity: 1 }} onClick={() => setClassic(false)}>← Back</button></>
 
   const reading = ALL.filter(b => status[b[0]] === 'reading')
-  const finished = ALL.filter(b => status[b[0]] === 'done').length
   const book = reading.find(b => b[0] === picked) || reading[0]
+  const finished = ALL.filter(b => isDone(status[b[0]])).length
+  const thisYear = ALL.filter(b => status[b[0]]?.startsWith('done:2027')).length
+  const expected = Math.floor(Math.max(0, (new Date() - new Date(2027, 0, 1)) / 86400000 / 365) * GOAL)
+  const pace = expected === 0 ? '' : thisYear >= expected ? ' · on pace' : ` · ${expected - thisYear} behind`
+  const next = !book && QUEUE.find(b => !status[b[0]])
   const last = book && learnings.find(l => l.date >= START && l.title === book[0] && l.takeaways?.length)
 
   const save = async () => {
@@ -38,7 +47,7 @@ export default function LearnHome(api) {
     <div className="fade-in" style={{ maxWidth: 680, margin: '0 auto', paddingBottom: 40 }}>
       <div className="section-header">
         <div className="section-title">📚 Learn</div>
-        <span style={small}>{finished}/{ALL.length} books · {getWeekScore()}/100 this week</span>
+        <span style={small}>{thisYear}/{GOAL} in 2027{pace} · {getWeekScore()}/100 this week</span>
       </div>
 
       {book && (
@@ -55,22 +64,31 @@ export default function LearnHome(api) {
             <input type="checkbox" checked={applied} onChange={e => setApplied(e.target.checked)} style={{ width: 18, height: 18 }} /> I applied something
           </label>
           <button className="btn btn-primary" style={{ justifyContent: 'center' }} onClick={save}>Log reading</button>
+          <button className="btn btn-sm" onClick={() => mark(book[0], `done:${formatDate()}`)}>I finished this book</button>
         </div>
       )}
-      {!book && <p style={{ marginBottom: 12 }}>Open a theme and tap “Start” on your first book. ⭐ marks good places to begin.</p>}
+      {next && (
+        <div className="card next-book" style={{ marginBottom: 20 }}>
+          <style>{`.next-book{border-color:var(--accent);animation:nextPulse 2.4s ease-in-out infinite}@keyframes nextPulse{50%{box-shadow:0 0 0 6px var(--accent-glow)}}@media (prefers-reduced-motion:reduce){.next-book{animation:none}}`}</style>
+          <div style={small}>👉 Read next</div>
+          <div style={{ fontSize: 20, fontWeight: 700 }}>{next[0]}</div>
+          <div style={{ ...small, marginBottom: 10 }}>{next[1]}. {next[2]}.</div>
+          <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }} onClick={() => mark(next[0], 'reading')}>Start reading</button>
+        </div>
+      )}
 
       {Object.entries(SHELF).map(([theme, books]) => (
         <details key={theme} style={{ borderBottom: '1px solid var(--border)' }}>
           <summary style={{ cursor: 'pointer', padding: '12px 0', fontWeight: 600 }}>
-            {theme} <span style={small}>{books.filter(b => status[b[0]] === 'done').length}/{books.length}</span>
+            {theme} <span style={small}>{books.filter(b => isDone(status[b[0]])).length}/{books.length}</span>
           </summary>
           {books.map(([title, author, why, starter]) => (
             <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0 8px 14px' }}>
               <div style={{ flex: 1 }}>
-                <div>{starter ? '⭐ ' : ''}{title}</div>
+                <div>{title}{starter ? <span title="Shortlisted" style={{ color: 'var(--accent2)', marginLeft: 6 }}>★</span> : null}</div>
                 <div style={small}>{author}. {why}.</div>
               </div>
-              <button className="btn btn-sm" onClick={() => mark(title, !status[title] ? 'reading' : status[title] === 'reading' ? 'done' : '')}>
+              <button className="btn btn-sm" onClick={() => mark(title, !status[title] ? 'reading' : status[title] === 'reading' ? `done:${formatDate()}` : '')}>
                 {!status[title] ? 'Start' : status[title] === 'reading' ? 'Finish' : '✓ Done'}
               </button>
             </div>
