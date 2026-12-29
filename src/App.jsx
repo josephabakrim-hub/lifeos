@@ -14,7 +14,7 @@ import { calcLifeScore }      from './lib/idealJoseph'
 import DashboardView          from './views/DashboardView'
 import HabitsView             from './views/HabitsView'
 import WeeklyView             from './views/WeeklyView'
-import FitnessView            from './views/FitnessView'
+import FitnessHome            from './views/FitnessHome'
 import MindsetHome            from './views/MindsetHome'
 import SocialHome             from './views/SocialHome'
 import LearnHome              from './views/LearnHome'
@@ -269,7 +269,7 @@ export default function App() {
         )}
         {current === 'habits'  && <HabitsView  {...habitsData} />}
         {current === 'weekly'  && <WeeklyView  {...weeklyData} goalsData={goalsData} />}
-        {current === 'fitness' && <FitnessView {...fitnessData} />}
+        {current === 'fitness' && <FitnessHome {...fitnessData} />}
         {current === 'mental'  && <MindsetHome {...mentalData} />}
         {current === 'social'  && <SocialHome  {...socialData} />}
         {current === 'learn'   && <LearnHome   {...learnData} />}

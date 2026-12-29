@@ -4,6 +4,7 @@ import { getWeekStart } from '../lib/utils'
 import { isHabitScheduledOn } from './useHabits'
 import { learnScore } from './useLearn'
 import { mentalScore } from './useMental'
+import { weekFitness } from './useFitness'
 
 /**
  * Derives weekly Life Score history from all pillar hooks.
@@ -62,35 +63,7 @@ export function useWeeklyHistory({ habitsData, weeklyData, fitnessData, mentalDa
         }
       }
 
-      // ── Fitness — mirrors useFitness.getWeekScore exactly ────────────────────
-      // Counts hiit/jogging/walk for zone2, calisthenics as 0.5 resistance,
-      // and averages ALL sleep entries that week (not just one metric record)
-      const weekWorkouts = fitnessData.workouts.filter(w => w.date >= weekStart && w.date <= weekEnd)
-      const weekMetrics  = fitnessData.metrics.filter(m => m.date >= weekStart && m.date <= weekEnd)
-      let fitnessScore = 0
-      if (weekWorkouts.length > 0 || weekMetrics.length > 0) {
-        const resistanceFull   = weekWorkouts.filter(w => w.type === 'resistance').length
-        const calisthenicsHalf = weekWorkouts.filter(w => ['pullups','pushups','dips','situps'].includes(w.type)).length * 0.5
-        const resistance       = resistanceFull + calisthenicsHalf
-        const resScore         = Math.min(100, (resistance / 3) * 100)
-
-        const zone2Mins = weekWorkouts.reduce((acc, w) => {
-          if (['zone2', 'hiit', 'jogging'].includes(w.type)) return acc + (w.duration || 0)
-          if (w.type === 'walk')                              return acc + (w.duration || 0) * 0.5
-          return acc
-        }, 0)
-        const zone2Score = Math.min(100, (zone2Mins / 135) * 100)
-
-        const sleepEntries = weekMetrics.filter(m => m.sleep)
-        const avgSleep     = sleepEntries.length
-          ? sleepEntries.reduce((a, m) => a + m.sleep, 0) / sleepEntries.length
-          : null
-        const sleepScore   = avgSleep !== null ? Math.min(100, (avgSleep / 7.5) * 100) : 0
-
-        fitnessScore = avgSleep === null
-          ? Math.round(resScore * 0.5 + zone2Score * 0.5)
-          : Math.round(resScore * 0.35 + zone2Score * 0.35 + sleepScore * 0.3)
-      }
+      const fitnessScore = weekFitness(fitnessData.workouts, fitnessData.metrics, weekStart, weekEnd)
 
       const weekMentalScore = mentalScore(mentalData.logs, weekStart, weekEnd)
 

@@ -3,6 +3,20 @@ import { collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, order
 import { db } from '../lib/firebase'
 import { formatDate, getWeekStart } from '../lib/utils'
 
+// Strength 35 (3 a week), cardio 25 (150 min), sleep 20 (7h average), clean eating 20 (5 days)
+export function weekFitness(workouts, metrics, from, to) {
+  const inRange = x => x.date >= from && x.date <= to
+  const w = workouts.filter(inRange)
+  const m = metrics.filter(inRange)
+  const strength = w.reduce((s, x) => s + (x.type === 'resistance' ? 1 : ['pullups', 'pushups', 'dips', 'situps'].includes(x.type) ? 0.5 : 0), 0)
+  const cardio = w.reduce((s, x) => s + (x.duration || 0) * (['zone2', 'hiit', 'jogging'].includes(x.type) ? 1 : x.type === 'walk' ? 0.5 : 0), 0)
+  const sleeps = m.filter(x => x.sleep).map(x => x.sleep)
+  const sleep = sleeps.length ? sleeps.reduce((a, b) => a + b, 0) / sleeps.length : 0
+  const clean = m.filter(x => Object.values(x.eat || {}).filter(Boolean).length >= 4).length
+  const part = (value, target, points) => Math.min(1, value / target) * points
+  return Math.round(part(strength, 3, 35) + part(cardio, 150, 25) + part(sleep, 7, 20) + part(clean, 5, 20))
+}
+
 export function useFitness() {
   const [workouts, setWorkouts] = useState([])
   const [metrics,  setMetrics]  = useState([])
@@ -73,49 +87,7 @@ export function useFitness() {
   }
 
   function getWeekScore() {
-    const ww        = getWeekWorkouts()
-    const weekStart = getWeekStart()
-
-    // Return 0 if absolutely nothing logged this week
-    const weekMetrics = metrics.filter(m => m.date >= weekStart)
-    if (!ww.length && !weekMetrics.length) return 0
-
-    // ── Fix 1: Resistance ────────────────────────────────────────────────────
-    // Pure resistance training counts fully (target: 3/week)
-    // Calisthenics (pull-ups, push-ups, dips, sit-ups) counts as 0.5 resistance each
-    const resistanceFull  = ww.filter(w => w.type === 'resistance').length
-    const calisthenicsHalf = ww.filter(w => ['pullups','pushups','dips','situps'].includes(w.type)).length * 0.5
-    const resistance      = resistanceFull + calisthenicsHalf
-    const resScore        = Math.min(100, (resistance / 3) * 100)
-
-    // ── Fix 2: Zone 2 / Cardio ───────────────────────────────────────────────
-    // Zone 2 cardio counts fully (target: 135 min/week)
-    // HIIT counts as Zone 2 equivalent (Huberman: HIIT can substitute Zone 2)
-    // Jogging counts as Zone 2 (it IS Zone 2 for most people)
-    // Walk counts at 50% (lower intensity, still aerobic benefit)
-    const zone2Mins = ww.reduce((acc, w) => {
-      if (['zone2', 'hiit', 'jogging'].includes(w.type)) return acc + (w.duration || 0)
-      if (w.type === 'walk')                              return acc + (w.duration || 0) * 0.5
-      return acc
-    }, 0)
-    const zone2Score = Math.min(100, (zone2Mins / 135) * 100)
-
-    // ── Fix 3: Sleep — weekly average, not just today ────────────────────────
-    // Average all sleep entries logged this week, not just today's
-    // If none logged yet, sleep doesn't zero the score — it's excluded
-    const sleepEntries = weekMetrics.filter(m => m.sleep)
-    const avgSleep     = sleepEntries.length
-      ? sleepEntries.reduce((a, m) => a + m.sleep, 0) / sleepEntries.length
-      : null
-    const sleepScore   = avgSleep !== null ? Math.min(100, (avgSleep / 7.5) * 100) : 0
-
-    // ── Weighted score ───────────────────────────────────────────────────────
-    // If sleep hasn't been logged at all this week, redistribute its weight
-    // so partial weeks aren't unfairly penalised
-    if (avgSleep === null) {
-      return Math.round(resScore * 0.5 + zone2Score * 0.5)
-    }
-    return Math.round(resScore * 0.35 + zone2Score * 0.35 + sleepScore * 0.3)
+    return weekFitness(workouts, metrics, getWeekStart(), formatDate())
   }
 
   // ── Fix 4: Expose week breakdown for the gap report ─────────────────────────
