@@ -102,9 +102,13 @@ export default function LearnHome(api) {
               </div>
               {swap === title && (
                 <div className="card" style={{ margin: '0 0 8px 14px', padding: 12 }}>
-                  <div style={small}>Swap with a Reserve book:</div>
-                  {[...LIBRARY].sort((a, b) => (b[0] === theme) - (a[0] === theme)).flatMap(([, all]) => all.filter(b => reserve.includes(b[0]))).map(b => (
-                    <button key={b[0]} className="btn btn-sm" style={{ margin: '6px 6px 0 0' }} onClick={() => { mark('_reserve', [...reserve.filter(t => t !== b[0]), title]); setSwap(null) }}>{b[0]}</button>
+                  <div style={{ ...small, marginBottom: 4 }}>Reserve List. Highlighted books fit {theme}. Tap one to swap.</div>
+                  {LIBRARY.flatMap(([home, all]) => all.filter(b => reserve.includes(b[0])).map(b => ({ b, fits: home === theme }))).map(({ b, fits }) => (
+                    <button key={b[0]} onClick={() => { mark('_reserve', [...reserve.filter(t => t !== b[0]), title]); setSwap(null) }}
+                      style={{ display: 'block', width: '100%', textAlign: 'left', padding: '7px 10px', marginTop: 4, borderRadius: 8, cursor: 'pointer', font: 'inherit', color: 'var(--text)',
+                        border: `1px solid ${fits ? 'var(--accent)' : 'transparent'}`, background: fits ? 'var(--accent-glow)' : 'none', opacity: fits ? 1 : 0.6 }}>
+                      {fits ? '● ' : ''}{b[0]}<span style={{ ...small, marginLeft: 6 }}>{b[1]}</span>
+                    </button>
                   ))}
                 </div>
               )}
