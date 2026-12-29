@@ -3,8 +3,8 @@ import { formatDate, getWeekStart } from '../lib/utils'
 import FitnessView from './FitnessView'
 
 const PLAN = {
-  A: ['Push-ups 4 × 8–15', 'Backpack rows 4 × 10–15', 'Split squats 3 × 10 each leg', 'Pike push-ups 3 × 6–10', 'Plank 3 × 30–60 s'],
-  B: ['Feet-raised push-ups 4 × 6–12', 'Table rows 4 × 6–12 (sturdy table only)', 'Single-leg glute bridges 3 × 12 each', 'Backpack lateral raises 3 × 12–20', 'Leg raises 3 × 8–15'],
+  A: ['Barbell or machine squat 3 × 6–10', 'Bench press 3 × 6–10', 'Lat pulldown 3 × 8–12', 'Dumbbell lateral raise 3 × 12–20', 'Romanian deadlift 3 × 8–10', 'Cable crunch 3 × 10–15'],
+  B: ['Leg press 3 × 8–12', 'Incline dumbbell press 3 × 8–12', 'Seated cable row 3 × 8–12', 'Dumbbell shoulder press 3 × 8–12', 'Hamstring curl 3 × 10–15', 'Curls and triceps pushdowns 2 × 10–15 each'],
 }
 const FOOD = [['protein', 'Protein at every meal'], ['plants', 'Vegetables or fruit twice or more'], ['water', 'Mostly water, no sugary drinks'], ['whole', 'No fried or ultra-processed junk'], ['home', 'Cooked at least one meal']]
 const CARDIO = [['walk', 'Walk'], ['zone2', 'Swim or cycle'], ['jogging', 'Jog']]
@@ -52,8 +52,8 @@ export default function FitnessHome(api) {
           {['A', 'B'].map(p => <button key={p} className={`btn ${plan === p ? 'btn-primary' : ''}`} style={{ ...wide, flex: 1 }} onClick={() => setPicked(p)}>Workout {p}</button>)}
         </div>
         {PLAN[plan].map(x => <div key={x} style={{ padding: '6px 0', borderBottom: '1px solid var(--border)' }}>{x}</div>)}
-        <div style={small}>Stop each set 1–2 reps before failure. When you reach the top number, add weight or slow the reps.</div>
-        <button className="btn btn-primary" style={wide} onClick={() => { logWorkout({ type: 'resistance', plan, duration: 40 }); setPicked(null) }}>Done: log workout {plan}</button>
+        <div style={small}>Stop each set 1–2 reps before failure. When every set hits the top number, add a little weight next time.</div>
+        <button className="btn btn-primary" style={wide} onClick={() => { logWorkout({ type: 'resistance', plan, duration: 60 }); setPicked(null) }}>Done: log workout {plan}</button>
       </div>
 
       <div className="card" style={{ marginBottom: 14, display: 'grid', gap: 8 }}>
