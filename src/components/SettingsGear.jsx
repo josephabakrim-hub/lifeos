@@ -3,14 +3,20 @@ import { GROUPS, useVisibility } from '../lib/visibility'
 
 export default function SettingsGear() {
   const [open, setOpen] = useState(false)
-  const { show, toggle } = useVisibility()
+  const { show, toggle, theme, setTheme } = useVisibility()
   return (
     <>
       <button className="btn btn-sm" onClick={() => setOpen(true)} aria-label="Display settings">⚙️</button>
       {open && (
         <div className="modal-overlay" onClick={() => setOpen(false)}>
           <div className="modal" onClick={e => e.stopPropagation()} style={{ color: 'var(--text)' }}>
-            <div className="modal-title">Show in LifeOS</div>
+            <div className="modal-title">Settings</div>
+            <div className="card-title" style={{ marginBottom: 8 }}>Theme</div>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+              {[['original', 'Original (dark)'], ['modern', 'Modern (light)']].map(([id, label]) => (
+                <button key={id} className={`btn ${theme === id ? 'btn-primary' : ''}`} aria-pressed={theme === id} onClick={() => setTheme(id)}>{label}</button>
+              ))}
+            </div>
             {Object.entries(GROUPS).map(([title, items]) => (
               <div key={title} style={{ marginBottom: 16 }}>
                 <div className="card-title" style={{ marginBottom: 4 }}>{title}</div>

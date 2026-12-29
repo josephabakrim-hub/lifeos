@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* Everything is scoped to the attribute, so the original theme is untouched */
+:root[data-theme='modern'] {
+  color-scheme: light;
+  --bg: #eef2f4; --bg2: #ffffff; --bg3: #f4f7f8; --bg4: #e2e8ec;
+  --border: #dbe3e8; --border2: #c3ced6;
+  --text: #13222e; --text2: #475866; --text3: #687886;
+  --accent: #0f766e; --accent2: #0b5f59; --accent-glow: rgba(15,118,110,.11);
+  --green: #15803d; --blue: #1d4ed8; --amber: #b45309; --red: #b91c1c;
+  --radius: 18px; --radius-sm: 10px; --radius-lg: 22px;
+  --shadow: 0 8px 28px rgba(19,34,46,.10);
+  --font-display: 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+}
+[data-theme='modern'] .card, [data-theme='modern'] .modal { border-color: transparent; box-shadow: var(--shadow); }
+[data-theme='modern'] .card-title { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--text); }
+[data-theme='modern'] .header-logo, [data-theme='modern'] .header-logo span { background: none !important; -webkit-text-fill-color: var(--text) !important; }
+[data-theme='modern'] .header > div:first-child > div:first-child { background: var(--accent) !important; box-shadow: none !important; }
+[data-theme='modern'] .header { background: var(--bg2); }
+[data-theme='modern'] .tabs-bar { background: var(--bg2); }
+[data-theme='modern'] .tab-btn.active, [data-theme='modern'] .tab-btn.ideal-tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+[data-theme='modern'] .btn { border-radius: 999px; }
+[data-theme='modern'] .btn-primary { background: var(--accent); color: #fff; }
+
+/* Wide screens: navigation moves to a side rail */
+@media (min-width: 901px) {
+  [data-theme='modern'] .app { display: grid; grid-template-columns: 210px minmax(0, 1fr); grid-template-rows: 60px minmax(0, 1fr); }
+  [data-theme='modern'] .header { grid-column: 1 / -1; }
+  [data-theme='modern'] .tabs-bar { flex-direction: column; align-items: stretch; height: auto; padding: 16px 12px; border-bottom: 0; border-right: 1px solid var(--border); overflow-y: auto; }
+  [data-theme='modern'] .tab-btn { padding: 11px 14px; font-size: 14px; }
+  [data-theme='modern'] .content { padding: 28px 36px; }
+}
+/* Phones: navigation moves to the bottom, within thumb reach */
+@media (max-width: 900px) {
+  [data-theme='modern'] .tabs-bar { order: 3; border-bottom: 0; border-top: 1px solid var(--border); padding: 0 8px env(safe-area-inset-bottom, 0px); height: auto; min-height: 58px; }
+  [data-theme='modern'] .tab-btn { flex-direction: column; gap: 0; padding: 5px 10px; font-size: 11px; }
+}
