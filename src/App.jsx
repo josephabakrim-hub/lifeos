@@ -1,6 +1,6 @@
 import SettingsGear from './components/SettingsGear'
 import { useVisibility } from './lib/visibility'
-import { useState } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { useHabits }          from './hooks/useHabits'
 import { useWeekly }          from './hooks/useWeekly'
 import { useFitness }         from './hooks/useFitness'
@@ -12,16 +12,18 @@ import { useJourney }         from './hooks/useJourney'
 import { useWeeklyHistory }   from './hooks/useWeeklyHistory'
 import { calcLifeScore }      from './lib/idealJoseph'
 import DashboardView          from './views/DashboardView'
-import HabitsView             from './views/HabitsView'
-import WeeklyView             from './views/WeeklyView'
-import FitnessHome            from './views/FitnessHome'
-import MindsetHome            from './views/MindsetHome'
-import SocialHome             from './views/SocialHome'
-import LearnHome              from './views/LearnHome'
-import VisionHome             from './views/VisionHome'
-import GoalsView              from './views/GoalsView'
-import IdealHome              from './views/IdealHome'
 import ModeToggle             from './components/ModeToggle'
+
+// Each section downloads only when first opened
+const HabitsView   = lazy(() => import('./views/HabitsView'))
+const WeeklyView   = lazy(() => import('./views/WeeklyView'))
+const FitnessHome  = lazy(() => import('./views/FitnessHome'))
+const MindsetHome  = lazy(() => import('./views/MindsetHome'))
+const SocialHome   = lazy(() => import('./views/SocialHome'))
+const LearnHome    = lazy(() => import('./views/LearnHome'))
+const VisionHome   = lazy(() => import('./views/VisionHome'))
+const GoalsView    = lazy(() => import('./views/GoalsView'))
+const IdealHome    = lazy(() => import('./views/IdealHome'))
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard',   icon: '⚡' },
@@ -151,6 +153,10 @@ export default function App() {
   const tabs = TABS.filter(t => t.id === 'dashboard' || show(t.id === 'learn' ? 'learning' : t.id))
   const current = tabs.some(t => t.id === activeTab) ? activeTab : 'dashboard'
 
+  useEffect(() => {
+    document.querySelector('.tab-btn.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [current])
+
   const journey     = useJourney()
   const habitsData  = useHabits()
   const weeklyData  = useWeekly()
@@ -246,6 +252,7 @@ export default function App() {
 
       {/* Content */}
       <main className="content">
+        <Suspense fallback={<div style={{ color: 'var(--text3)' }}>Loading...</div>}>
         {current === 'dashboard' && (
           <>
             {!journey.journeyStarted && (
@@ -280,6 +287,7 @@ export default function App() {
             {...{ pillarScores, lifeScore, weeklyHistory, habitsData, weeklyData, fitnessData, mentalData, learnData }}
           />
         )}
+        </Suspense>
       </main>
     </div>
   )

@@ -1,0 +1,51 @@
+/* Layout fixes for every theme. Loaded after global.css. */
+
+/* Phone browsers: the toolbar no longer hides the bottom of the app */
+@supports (height: 100dvh) { .app { height: 100dvh; } }
+.content { overscroll-behavior: contain; }
+input[type='checkbox'], input[type='radio'] { width: auto; flex: none; accent-color: var(--accent); }
+.tab-btn { flex-shrink: 0; }
+.tabs-bar { scrollbar-width: none; }
+.tabs-bar::-webkit-scrollbar { display: none; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* Laptop: keep lines readable on wide screens */
+@media (min-width: 901px) {
+  .content > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+}
+
+/* Fingers need bigger targets */
+@media (pointer: coarse) {
+  .btn, .tab-btn { min-height: 40px; }
+  input[type='checkbox'] { min-width: 20px; min-height: 20px; }
+}
+
+@media (max-width: 600px) {
+  .header { padding: 0 12px; gap: 8px; }
+  .header > div:first-child { min-width: 0; }
+  .header-subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42vw; font-size: 11px; }
+  .header > div:last-child { gap: 8px !important; }
+  .header > div:last-child > span { display: none; } /* "Life Score" label, the number stays */
+  .tabs-bar { padding-left: 8px; padding-right: 8px; }
+  .content { padding: 12px; }
+  .card { padding: 14px; }
+  .form-row { grid-template-columns: 1fr; }
+  /* iPhones zoom the page when a field's text is under 16px */
+  input, textarea, select { font-size: 16px !important; }
+  /* Popups slide up from the bottom, within thumb reach */
+  .modal-overlay { padding: 0; align-items: flex-end; }
+  .modal { max-width: none; max-height: 88vh; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; }
+  :root[data-theme='bloom'] .tabs-bar { padding: 6px; }
+  :root[data-theme='bloom'] .tab-btn { padding: 4px 9px; }
+  :root[data-theme='bloom'] .tab-icon { font-size: 18px; }
+}
+
+/* Keep the small "Old data" button above bottom navigation */
+@media (max-width: 900px) {
+  [data-theme='modern'] .content button[style*='position: fixed'] { bottom: 72px !important; }
+}
+[data-theme='bloom'] .content button[style*='position: fixed'] { bottom: 96px !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
