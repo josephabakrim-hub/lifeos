@@ -1,3 +1,4 @@
+import CycleMap from '../components/CycleMap'
 import { useVisibility } from '../lib/visibility'
 import { Hideable } from '../lib/visibility'
 import { useState, useMemo, useEffect, useRef } from 'react'
@@ -891,9 +892,7 @@ export default function WeeklyView({ plans, loading, getCurrentPlan, savePlan, s
       </div>
 
       {/* ── 12 Week Year quarter bar ── */}
-      {qInfo?.note
-        ? <div className="card" style={{ marginBottom: 16, fontSize: 13 }}>📆 {qInfo.note}</div>
-        : qInfo && <QuarterBar qInfo={qInfo} />}
+      <CycleMap plans={plans} goals={goalsData?.goals || []} />
 
       {/* ── Mid-week urgency panel ── */}
       {show('wk_urgency') && <UrgencyPanel
