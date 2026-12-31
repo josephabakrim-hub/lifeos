@@ -26,7 +26,7 @@ export default function CycleMap({ plans, goals }) {
   const scored = weeks.slice(0, 12).filter(w => w.score !== null)
   const average = scored.length ? Math.round(scored.reduce((s, w) => s + w.score, 0) / scored.length) : null
   const thisWeek = execution(plans.find(p => p.weekStart === week))
-  const active = goals.filter(g => g.status === 'active').slice(0, 3)
+  const active = goals.filter(g => g.status === 'active').sort((a, b) => (a.order ?? 999) - (b.order ?? 999)).slice(0, 3)
   const day = new Date().getDay()
   const step = now?.n === 13 ? 'Review week: score the cycle and set new 12-week goals.'
     : day === 1 ? 'Monday: write this week’s goals below. They are your tactics.'

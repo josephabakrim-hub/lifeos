@@ -1,3 +1,4 @@
+import Reorder from '../components/Reorder'
 import { useVisibility } from '../lib/visibility'
 import { useState } from 'react'
 import { formatDate, scoreColor } from '../lib/utils'
@@ -1333,6 +1334,9 @@ export default function GoalsView({
   const sortedGoals = [...activeGoals]
     .filter(g => categoryFilter === 'All' || normalizeCategory(g.category) === categoryFilter)
     .sort((a, b) => {
+      // Your dragged order wins; anything not yet placed follows by deadline
+      const byOrder = (a.order ?? 999) - (b.order ?? 999)
+      if (byOrder) return byOrder
       const dA = getCountdown(a.targetDate)
       const dB = getCountdown(b.targetDate)
       if (dA === null && dB === null) return 0
@@ -1519,7 +1523,8 @@ export default function GoalsView({
           <button className="btn btn-primary" onClick={() => { setEditGoal(null); setShowGoalModal(true) }}>+ Create your first goal</button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <Reorder ids={sortedGoals.map(g => g.id)} onReorder={ids => ids.forEach((id, order) => updateGoal(id, { order }))}
+          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {sortedGoals.map(goal => (
             <GoalCard
               key={goal.id}
@@ -1539,7 +1544,7 @@ export default function GoalsView({
               onEdit={(goal) => { setEditGoal(goal); setShowGoalModal(true) }}
             />
           ))}
-        </div>
+        </Reorder>
       )}
 
       {/* ── Archived (parked) goals ── */}
