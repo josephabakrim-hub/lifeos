@@ -47,7 +47,7 @@ function JourneyStartScreen({ onBegin, onExplore }) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', background: 'var(--bg)', textAlign: 'center' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 48 }}>
-        <div style={{ width: 44, height: 44, borderRadius: 12, background: 'linear-gradient(135deg, #7c6aff, #c084fc)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 900, color: '#fff', boxShadow: '0 4px 20px rgba(124,106,255,0.4)' }}>L</div>
+        <img src="/favicon.svg" alt="" width="44" height="44" style={{ flexShrink: 0 }} />
         <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800 }}>
           Life<span style={{ background: 'linear-gradient(135deg, #9f91ff, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>OS</span>
         </div>
@@ -208,7 +208,7 @@ export default function App() {
       {/* Header */}
       <header className="header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 9, background: 'linear-gradient(135deg, #7c6aff, #c084fc)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 900, fontFamily: 'var(--font-display)', color: '#fff', flexShrink: 0, letterSpacing: -1, boxShadow: '0 2px 12px rgba(124,106,255,0.35)' }}>L</div>
+          <img src="/favicon.svg" alt="" width="34" height="34" style={{ flexShrink: 0 }} />
           <div>
             <div className="header-logo">
               Life<span style={{ background: 'linear-gradient(135deg, #9f91ff, #c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>OS</span>
