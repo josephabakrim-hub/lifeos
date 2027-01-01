@@ -8,12 +8,13 @@ const JOURNEY_DOC = 'lo_settings/journey'
 export function useJourney() {
   const [startDate, setStartDate] = useState(null)  // null = not started yet
   const [loading,   setLoading]   = useState(true)
+  const [error,     setError]     = useState(null)
 
   useEffect(() => {
     getDoc(doc(db, 'lo_settings', 'journey')).then(snap => {
       if (snap.exists()) setStartDate(snap.data().startDate || null)
       setLoading(false)
-    }).catch(() => setLoading(false))
+    }).catch(e => { setError(e.code || e.message); setLoading(false) })
   }, [])
 
   async function beginJourney() {
@@ -44,5 +45,5 @@ export function useJourney() {
   // Has the journey started and is today on or after the start date?
   const journeyStarted = !!startDate
 
-  return { startDate, loading, journeyStarted, beginJourney, resetJourney, dayNumber }
+  return { startDate, error, loading, journeyStarted, beginJourney, resetJourney, dayNumber }
 }

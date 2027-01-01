@@ -4,9 +4,10 @@ import App from './App.jsx'
 import './styles/global.css'
 import './styles/responsive.css'
 import { VisibilityProvider } from './lib/visibility'
+import AuthGate from './components/AuthGate'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <VisibilityProvider><App /></VisibilityProvider>
+    <AuthGate><VisibilityProvider><App /></VisibilityProvider></AuthGate>
   </React.StrictMode>
 )

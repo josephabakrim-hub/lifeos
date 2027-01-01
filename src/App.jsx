@@ -192,6 +192,11 @@ export default function App() {
     )
   }
 
+  // A failed read is not a new user: never offer to overwrite the start date
+  if (journey.error) {
+    return <div style={{ padding: 32 }}>Can’t reach your data ({journey.error}). Nothing has been reset.</div>
+  }
+
   if (!journey.journeyStarted && !exploring) {
     return (
       <JourneyStartScreen
